@@ -2,7 +2,7 @@
 name = "screeninfo"
 version = "0.8.1"
 description = "Fetch location and size of physical screens."
-authors = ["Marcin Kurczewski <rr-@sakuya.pl>"]
+authors = ["Laura Kurczewska <dash@bad.pink>"]
 license = "MIT"
 readme = "README.md"
 repository = "https://github.com/rr-/screeninfo"
