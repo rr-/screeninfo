@@ -97,7 +97,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             try:
                 crtc_info = xrandr.XRRGetCrtcInfo(
                     display,
-                    ctypes.byref(output_info),
+                    screen_resources,
                     output_info.contents.crtc,
                 )
 
