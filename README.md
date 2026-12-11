@@ -58,7 +58,7 @@ for m in get_monitors(Enumerator.OSX):
     print(str(m))
 ```
 
-Available drivers: `windows`, `cygwin`, `x11`, `osx`.
+Available drivers: `windows`, `cygwin`, `xrandr`, `xinerama`, `drm`, `osx`.
 
 # Contributing
 
