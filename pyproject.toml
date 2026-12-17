@@ -14,10 +14,11 @@ classifiers = [
     "Operating System :: MacOS :: MacOS X",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Desktop Environment",
     "Topic :: System :: Operating System",
     "Typing :: Typed",
@@ -25,16 +26,15 @@ classifiers = [
 packages = [{ include = "screeninfo" }]
 
 [tool.poetry.dependencies]
-python = "^3.6.2"
-dataclasses = { version = "*", python = "<3.7" }
+python = "^3.11"
 Cython = { version = "*", platform = "darwin" }
 pyobjc-framework-Cocoa = { version = "*", platform = "darwin" }
 
-[tool.poetry.dev-dependencies]
-pytest = "^6.2.5"
-black = "^21.11b1"
-pre-commit = "^2.16.0"
-isort = "^5.10.1"
+[tool.poetry.group.dev.dependencies]
+pytest = "^9.2.0"
+black = "^26.12.0"
+pre-commit = "^4.7.0"
+isort = "^9.0.2"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
@@ -42,7 +42,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.black]
 line-length = 79
-py36 = true
+target-version = ["py311"]
 
 [tool.isort]
 known_third_party = "docstring_parser"
