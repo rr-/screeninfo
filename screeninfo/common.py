@@ -61,3 +61,4 @@ class Enumerator(enum.Enum):
     Xinerama = "xinerama"
     DRM = "drm"
     OSX = "osx"
+    WSL = "wsl"

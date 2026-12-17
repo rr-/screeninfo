@@ -10,6 +10,7 @@ ENUMERATOR_MAP = {
     Enumerator.Xinerama: enumerators.xinerama,
     Enumerator.DRM: enumerators.drm,
     Enumerator.OSX: enumerators.osx,
+    Enumerator.WSL: enumerators.wsl,
 }
 
 
