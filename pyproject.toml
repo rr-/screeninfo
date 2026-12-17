@@ -58,6 +58,7 @@ select = [
     "FBT",  # flake8-boolean-trap
     "G",    # flake8-logging-format
     "I",    # isort
+    "N",    # pep8-naming
     "ISC",  # flake8-implicit-str-concat
     "PIE",  # flake8-pie
     "PL",   # pylint

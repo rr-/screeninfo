@@ -1,18 +1,18 @@
 import ctypes
-import typing as T
+from collections.abc import Iterable
 
 from screeninfo.common import Monitor, ScreenInfoError
 from screeninfo.utils.library import load_library
 from screeninfo.utils.xlib import open_display
 
 
-def enumerate_monitors() -> T.Iterable[Monitor]:
+def enumerate_monitors() -> Iterable[Monitor]:
     # List under the Xlib lock, yield after releasing it.
     monitors = list(_enumerate_monitors())
     yield from monitors
 
 
-def _enumerate_monitors() -> T.Iterable[Monitor]:
+def _enumerate_monitors() -> Iterable[Monitor]:
     class XineramaScreenInfo(ctypes.Structure):
         _fields_ = [
             ("screen_number", ctypes.c_int),

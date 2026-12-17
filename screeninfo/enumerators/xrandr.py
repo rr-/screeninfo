@@ -1,21 +1,21 @@
 import ctypes
 import sys
-import typing as T
+from collections.abc import Iterable
 
 from screeninfo.common import Monitor
 from screeninfo.utils.library import load_library
 from screeninfo.utils.xlib import open_display
 
+RR_CONNECTED = 0
 
-def enumerate_monitors() -> T.Iterable[Monitor]:
+
+def enumerate_monitors() -> Iterable[Monitor]:
     # List under the Xlib lock, yield after releasing it.
     monitors = list(_enumerate_monitors())
     yield from monitors
 
 
-def _enumerate_monitors() -> T.Iterable[Monitor]:
-    RR_Connected = 0
-
+def _enumerate_monitors() -> Iterable[Monitor]:
     class XRRCrtcInfo(ctypes.Structure):
         _fields_ = [
             ("timestamp", ctypes.c_ulong),
@@ -84,7 +84,7 @@ def _enumerate_monitors() -> T.Iterable[Monitor]:
                 display, screen_resources, screen_resources.contents.outputs[i]
             )
 
-            if output_info.contents.connection != RR_Connected:
+            if output_info.contents.connection != RR_CONNECTED:
                 continue
 
             if not output_info.contents.crtc:

@@ -1,13 +1,17 @@
 import ctypes
 import os
-import typing as T
+from collections.abc import Iterable
+from typing import cast
 
 from screeninfo.common import Monitor, ScreenInfoError
 from screeninfo.utils.library import load_library
 
+DRM_MAX_MINOR = 16
+DRM_DIR_NAME = "/dev/dri"
+DRM_DEV_NAME = "%s/card%d"
 
-# The structures need libdrm, which loads only on Linux, at call time.
-def enumerate_monitors() -> T.Iterable[Monitor]:  # noqa: PLR0915
+
+def enumerate_monitors() -> Iterable[Monitor]:
     libdrm = load_library("drm")
 
     class DrmBase(ctypes.Structure):
@@ -140,13 +144,13 @@ def enumerate_monitors() -> T.Iterable[Monitor]:  # noqa: PLR0915
                 libdrm.drmModeFreeConnector(ctypes.byref(self))
 
         @property
-        def encoder(self) -> T.Optional["DrmModeEncoder"]:
+        def encoder(self) -> "DrmModeEncoder | None":
             encoder_ptr = libdrm.drmModeGetEncoder(self.fd, self.encoder_id)
             if encoder_ptr:
                 encoder = encoder_ptr.contents
                 encoder.fd = self.fd
                 encoder.need_free = True
-                return T.cast("DrmModeEncoder", encoder)
+                return cast("DrmModeEncoder", encoder)
             return None
 
     class DrmModeEncoder(DrmBase):
@@ -167,7 +171,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:  # noqa: PLR0915
             crtc = libdrm.drmModeGetCrtc(self.fd, self.crtc_id).contents
             crtc.fd = self.fd
             crtc.need_free = True
-            return T.cast("DrmModeCrtc", crtc)
+            return cast("DrmModeCrtc", crtc)
 
     class DrmModeCrtc(DrmBase):
         _fields_ = (
@@ -202,10 +206,6 @@ def enumerate_monitors() -> T.Iterable[Monitor]:  # noqa: PLR0915
     libdrm.drmModeGetCrtc.restype = ctypes.POINTER(DrmModeCrtc)
     libdrm.drmModeFreeCrtc.argtypes = [ctypes.POINTER(DrmModeCrtc)]
     libdrm.drmModeFreeCrtc.restype = None
-
-    DRM_MAX_MINOR = 16
-    DRM_DIR_NAME = "/dev/dri"
-    DRM_DEV_NAME = "%s/card%d"
 
     def get_connector_name(connector: "DrmModeConnector") -> str:
         try:

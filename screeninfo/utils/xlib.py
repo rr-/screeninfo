@@ -9,7 +9,8 @@ it closes the display.
 import contextlib
 import ctypes
 import threading
-import typing as T
+from collections.abc import Iterator
+from typing import Any
 
 from screeninfo.common import ScreenInfoError
 from screeninfo.utils.library import load_library
@@ -18,7 +19,7 @@ _LOCK = threading.Lock()
 
 
 @contextlib.contextmanager
-def open_display() -> T.Iterator[tuple[T.Any, T.Any]]:
+def open_display() -> Iterator[tuple[Any, Any]]:
     """Open the default display, holding the Xlib lock until it closes.
 
     Yields the X11 library and the display.
