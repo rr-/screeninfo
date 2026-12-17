@@ -5,8 +5,17 @@ from screeninfo.enumerators import (
     drm,
     osx,
     windows,
+    wsl,
     xinerama,
     xrandr,
 )
 
-__all__ = ["cygwin", "drm", "osx", "windows", "xinerama", "xrandr"]
+__all__ = [
+    "cygwin",
+    "drm",
+    "osx",
+    "windows",
+    "wsl",
+    "xinerama",
+    "xrandr",
+]

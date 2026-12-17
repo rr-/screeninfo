@@ -26,6 +26,8 @@
   Windows; `name` stays the device name such as `\\.\DISPLAY1` (#50)
 - Added `Monitor.refresh_rate`, in Hz, on Windows,
   xrandr and drm (#79)
+- Added the `wsl` enumerator, which lists the monitors of the Windows
+  host in WSL without an X server (#62)
 
 # 0.8.1 (2022-09-09)
 

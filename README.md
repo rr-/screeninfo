@@ -12,6 +12,7 @@ Fetch location and size of physical screens.
 - GNU/Linux: X11 (through Xinerama)
 - GNU/Linux: DRM (experimental)
 - OSX: (through AppKit)
+- WSL without an X server (through powershell.exe)
 
 I don't plan on testing OSX or other environments myself. For this reason,
 I strongly encourage pull requests.
@@ -61,7 +62,15 @@ for m in get_monitors(Enumerator.OSX):
     print(str(m))
 ```
 
-Available drivers: `windows`, `cygwin`, `xrandr`, `xinerama`, `drm`, `osx`.
+Available drivers:
+
+- `windows`: Windows
+- `cygwin`: Windows, from Cygwin
+- `xrandr`: X11 with the RandR extension
+- `xinerama`: X11 with the Xinerama extension
+- `drm`: Linux kernel modesetting, without a display server
+- `osx`: macOS
+- `wsl`: WSL without WSLg, through `powershell.exe`
 
 # Contributing
 
