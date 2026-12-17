@@ -69,10 +69,10 @@ Available drivers: `windows`, `cygwin`, `x11`, `osx`.
 ```sh
 git clone https://github.com/rr-/screeninfo.git # clone this repo
 cd screeninfo
-poetry install # to install the local venv
-poetry run prek install # to set up the git hooks
-poetry shell # to enter the venv
+uv sync # to install the local venv
+uv run prek install # to set up the git hooks
+uv run pytest # to run the tests
 ```
 
-This project uses [poetry](https://python-poetry.org/) for packaging,
-install instructions at [poetry#installation](https://python-poetry.org/docs/#installation)
+This project uses [uv](https://docs.astral.sh/uv/) for packaging,
+install instructions at [uv#installation](https://docs.astral.sh/uv/getting-started/installation/)
