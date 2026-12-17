@@ -19,6 +19,7 @@ class Monitor:
     height_mm: int | None = None
     name: str | None = None
     is_primary: bool | None = None
+    model: str | None = None
 
     @property
     def diagonal_inches(self) -> float | None:
@@ -39,7 +40,8 @@ class Monitor:
             f"width={self.width}, height={self.height}, "
             f"width_mm={self.width_mm}, height_mm={self.height_mm}, "
             f"name={self.name!r}, "
-            f"is_primary={self.is_primary}"
+            f"is_primary={self.is_primary}, "
+            f"model={self.model!r}"
             f")"
         )
 

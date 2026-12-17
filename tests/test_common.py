@@ -21,3 +21,11 @@ def test_diagonal_inches_without_a_physical_size(
         x=0, y=0, width=800, height=600, width_mm=width_mm, height_mm=height_mm
     )
     assert monitor.diagonal_inches is None
+
+
+def test_model_is_none_by_default_and_shown_in_the_repr() -> None:
+    monitor = Monitor(x=0, y=0, width=800, height=600)
+    assert monitor.model is None
+    assert repr(monitor).endswith("is_primary=None, model=None)")
+    monitor = Monitor(x=0, y=0, width=800, height=600, model="DELL U2720Q")
+    assert repr(monitor).endswith("model='DELL U2720Q')")
