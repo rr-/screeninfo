@@ -1,9 +1,16 @@
 import typing as T
 
 from screeninfo.common import Monitor, ScreenInfoError
+from screeninfo.utils.xlib import open_display
 
 
 def enumerate_monitors() -> T.Iterable[Monitor]:
+    # List under the Xlib lock, yield after releasing it.
+    monitors = list(_enumerate_monitors())
+    yield from monitors
+
+
+def _enumerate_monitors() -> T.Iterable[Monitor]:
     import ctypes
 
     from screeninfo.utils.library import load_library
@@ -17,19 +24,12 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             ("height", ctypes.c_short),
         ]
 
-    xlib = load_library("X11")
-    xlib.XOpenDisplay.argtypes = [ctypes.c_char_p]
-    xlib.XOpenDisplay.restype = ctypes.POINTER(ctypes.c_void_p)
-    xlib.XFree.argtypes = [ctypes.c_void_p]
-    xlib.XFree.restype = None
-
     xinerama = load_library("Xinerama")
 
-    display = xlib.XOpenDisplay(b"")
-    if not display:
-        raise ScreenInfoError("Could not open display")
+    with open_display() as (xlib, display):
+        xlib.XFree.argtypes = [ctypes.c_void_p]
+        xlib.XFree.restype = None
 
-    try:
         if not xinerama.XineramaIsActive(display):
             raise ScreenInfoError("Xinerama is not active")
 
@@ -48,7 +48,3 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             )
 
         xlib.XFree(infos)
-
-    finally:
-        xlib.XCloseDisplay.restype = ctypes.POINTER(ctypes.c_void_p)
-        xlib.XCloseDisplay(display)
