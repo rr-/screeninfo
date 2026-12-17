@@ -13,15 +13,22 @@ RR_CONNECTED = 0
 RR_INTERLACE = 0x10
 RR_DOUBLE_SCAN = 0x20
 
+# Can list the outputs that are connected but have no CRTC.
+SUPPORTS_INACTIVE = True
 
-def enumerate_monitors() -> Iterable[Monitor]:
-    """List the monitors that RandR reports."""
+
+def enumerate_monitors(*, include_inactive: bool = False) -> Iterable[Monitor]:
+    """List the monitors that RandR reports.
+
+    With include_inactive, also the outputs that are connected but have
+    no CRTC, as Monitors that are not active.
+    """
     # List under the Xlib lock, yield after releasing it.
-    monitors = list(_enumerate_monitors())
+    monitors = list(_enumerate_monitors(include_inactive=include_inactive))
     yield from monitors
 
 
-def _enumerate_monitors() -> Iterable[Monitor]:
+def _enumerate_monitors(*, include_inactive: bool) -> Iterable[Monitor]:
     class XRRCrtcInfo(ctypes.Structure):
         _fields_ = [
             ("timestamp", ctypes.c_ulong),
@@ -125,9 +132,29 @@ def _enumerate_monitors() -> Iterable[Monitor]:
             )
 
             if output_info.contents.connection != RR_CONNECTED:
+                xrandr.XRRFreeOutputInfo(output_info)
                 continue
 
+            name = output_info.contents.name.decode(
+                sys.getfilesystemencoding()
+            )
+
             if not output_info.contents.crtc:
+                try:
+                    if include_inactive:
+                        yield Monitor(
+                            x=0,
+                            y=0,
+                            width=0,
+                            height=0,
+                            width_mm=output_info.contents.mm_width,
+                            height_mm=output_info.contents.mm_height,
+                            name=name,
+                            is_primary=False,
+                            is_active=False,
+                        )
+                finally:
+                    xrandr.XRRFreeOutputInfo(output_info)
                 continue
 
             try:
@@ -147,9 +174,7 @@ def _enumerate_monitors() -> Iterable[Monitor]:
                         height=crtc_info.contents.height,
                         width_mm=output_info.contents.mm_width,
                         height_mm=output_info.contents.mm_height,
-                        name=output_info.contents.name.decode(
-                            sys.getfilesystemencoding()
-                        ),
+                        name=name,
                         is_primary=check_primary(primary_id, crtc_info),
                         refresh_rate=get_refresh_rate(
                             screen_resources, crtc_info
