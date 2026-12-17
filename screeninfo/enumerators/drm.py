@@ -15,10 +15,19 @@ DRM_DEV_NAME = "%s/card%d"
 DRM_MODE_FLAG_INTERLACE = 1 << 4
 DRM_MODE_FLAG_DBLSCAN = 1 << 5
 
+# Can list the connected connectors that are not lit.
+SUPPORTS_INACTIVE = True
+
 
 # The structures need libdrm, which loads only on Linux, at call time.
-def enumerate_monitors() -> Iterable[Monitor]:  # noqa: PLR0915
-    """List the monitors that the DRM devices reports."""
+def enumerate_monitors(  # noqa: PLR0915
+    *, include_inactive: bool = False
+) -> Iterable[Monitor]:
+    """List the monitors that the DRM devices reports.
+
+    With include_inactive, also the connected connectors that are not
+    lit, as Monitors that are not active.
+    """
     libdrm = load_library("drm")
 
     class DrmBase(ctypes.Structure):
@@ -293,6 +302,18 @@ def enumerate_monitors() -> Iterable[Monitor]:  # noqa: PLR0915
                         height_mm=connector.mmHeight,
                         name=get_connector_name(connector),
                         refresh_rate=get_refresh_rate(crtc.mode),
+                    )
+                elif include_inactive:
+                    yield Monitor(
+                        x=0,
+                        y=0,
+                        width=0,
+                        height=0,
+                        width_mm=connector.mmWidth,
+                        height_mm=connector.mmHeight,
+                        name=get_connector_name(connector),
+                        is_primary=False,
+                        is_active=False,
                     )
 
         finally:
