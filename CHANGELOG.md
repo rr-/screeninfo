@@ -17,6 +17,8 @@
 - Added the reason each enumerator failed to the "No enumerators
   available" error (#31)
 - Dropped the Cython dependency on macOS (#39)
+- Added `Monitor.diagonal_inches`, the diagonal from the physical size
+  (#78)
 
 # 0.8.1 (2022-09-09)
 

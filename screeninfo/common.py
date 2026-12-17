@@ -1,7 +1,10 @@
 """The types that the public API returns and takes."""
 
 import enum
+import math
 from dataclasses import dataclass
+
+MM_PER_INCH = 25.4
 
 
 @dataclass
@@ -16,6 +19,17 @@ class Monitor:
     height_mm: int | None = None
     name: str | None = None
     is_primary: bool | None = None
+
+    @property
+    def diagonal_inches(self) -> float | None:
+        """The diagonal of the screen in inches, from its physical size.
+
+        None when the system reports no physical size, or a size of zero,
+        as it does for some projectors.
+        """
+        if not self.width_mm or not self.height_mm:
+            return None
+        return math.hypot(self.width_mm, self.height_mm) / MM_PER_INCH
 
     def __repr__(self) -> str:
         """Show every field, the name quoted."""
