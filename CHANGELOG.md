@@ -14,6 +14,8 @@
   resources, such as on a Raspberry Pi 4 (#67)
 - Fixed the drm enumerator failing on outputs that are connected but
   not lit
+- Added the reason each enumerator failed to the "No enumerators
+  available" error (#31)
 
 # 0.8.1 (2022-09-09)
 
