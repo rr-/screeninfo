@@ -131,8 +131,8 @@ def test_reports_bad_output(output: str, message: str) -> None:
         wsl.parse_monitors(output)
 
 
-def test_wsl_is_selectable_and_last(osrelease: Path) -> None:
-    assert list(ENUMERATOR_MAP)[-1] is Enumerator.WSL
+def test_wsl_is_selectable_and_before_browser(osrelease: Path) -> None:
+    assert list(ENUMERATOR_MAP)[-2:] == [Enumerator.WSL, Enumerator.Browser]
     with mock.patch.object(
         wsl.subprocess, "run", return_value=completed(RECORDED_OUTPUT)
     ):

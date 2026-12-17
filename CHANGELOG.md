@@ -33,6 +33,8 @@
 - Changed `Monitor.y` on macOS to count down from the top of the
   primary monitor like on other systems, which changes it for monitors
   other than the primary (#63)
+- Added the `browser` enumerator for Python under Emscripten, in
+  Pyodide and pygbag (#83)
 
 # 0.8.1 (2022-09-09)
 
