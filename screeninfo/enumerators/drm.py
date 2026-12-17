@@ -171,8 +171,11 @@ def enumerate_monitors() -> Iterable[Monitor]:  # noqa: PLR0915
                 libdrm.drmModeFreeEncoder(ctypes.byref(self))
 
         @property
-        def crtc(self) -> "DrmModeCrtc":
-            crtc = libdrm.drmModeGetCrtc(self.fd, self.crtc_id).contents
+        def crtc(self) -> "DrmModeCrtc | None":
+            crtc_ptr = libdrm.drmModeGetCrtc(self.fd, self.crtc_id)
+            if not crtc_ptr:
+                return None
+            crtc = crtc_ptr.contents
             crtc.fd = self.fd
             crtc.need_free = True
             return cast("DrmModeCrtc", crtc)
@@ -260,8 +263,13 @@ def enumerate_monitors() -> Iterable[Monitor]:  # noqa: PLR0915
             res.needs_free = True
 
             for connector in res.connectors:
-                if connector.connection == DrmModeConnector.DRM_MODE_CONNECTED:
-                    crtc = connector.encoder.crtc
+                if connector.connection != DrmModeConnector.DRM_MODE_CONNECTED:
+                    continue
+                # A connected output that is not lit has no encoder, or an
+                # encoder without a CRTC, or a CRTC without a mode.
+                encoder = connector.encoder
+                crtc = encoder.crtc if encoder else None
+                if crtc is not None and crtc.mode_valid:
                     yield Monitor(
                         x=crtc.x,
                         y=crtc.y,

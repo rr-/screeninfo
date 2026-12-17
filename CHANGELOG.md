@@ -12,6 +12,8 @@
 - Added docstrings and complete type annotations
 - Fixed the drm enumerator giving up at the first card without
   resources, such as on a Raspberry Pi 4 (#67)
+- Fixed the drm enumerator failing on outputs that are connected but
+  not lit
 
 # 0.8.1 (2022-09-09)
 
