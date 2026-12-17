@@ -8,7 +8,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
     import ctypes
     import ctypes.util
 
-    from screeninfo.util import load_library
+    from screeninfo.utils.library import load_library
 
     libdrm = load_library("drm")
 
