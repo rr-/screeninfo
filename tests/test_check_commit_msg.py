@@ -5,6 +5,8 @@ import pytest
 
 SCRIPT_PATH = Path(__file__).parent.parent / "tools" / "check_commit_msg.py"
 _spec = importlib.util.spec_from_file_location("check_commit_msg", SCRIPT_PATH)
+assert _spec is not None
+assert _spec.loader is not None
 check_commit_msg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_commit_msg)
 check = check_commit_msg.check
@@ -22,7 +24,7 @@ check = check_commit_msg.check
         "",
     ],
 )
-def test_accepts(message):
+def test_accepts(message: str) -> None:
     assert check(message) == []
 
 
@@ -43,12 +45,12 @@ def test_accepts(message):
         ("windows: fix\n\nSigned-off-by: Someone <a@b.c>", "trailer"),
     ],
 )
-def test_rejects(message, error):
+def test_rejects(message: str, error: str) -> None:
     errors = check(message)
     assert any(error in line for line in errors), errors
 
 
-def test_ignores_comments_and_verbose_diff():
+def test_ignores_comments_and_verbose_diff() -> None:
     message = (
         "windows: fix the leak\n"
         "\n"
@@ -59,7 +61,9 @@ def test_ignores_comments_and_verbose_diff():
     assert check(message) == []
 
 
-def test_main_reads_message_file(tmp_path, capsys):
+def test_main_reads_message_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     path = tmp_path / "COMMIT_EDITMSG"
     path.write_text("fix: something\n", encoding="utf-8")
     assert check_commit_msg.main(["check_commit_msg", str(path)]) == 1

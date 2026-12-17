@@ -1,18 +1,19 @@
-from collections.abc import Iterable
-from typing import Any
+from collections.abc import Iterable, Sequence
 
 from screeninfo.common import Monitor
 
 
 # https://developer.apple.com/documentation/appkit/nsscreen/1388371-main
 # first entry in array is always the primary screen
-def check_primary(screens: Any, screen: Any) -> bool:
+def check_primary(screens: Sequence[object], screen: object) -> bool:
     return screen == screens[0]
 
 
 def enumerate_monitors() -> Iterable[Monitor]:
     # pyobjc, installed on macOS only.
-    from AppKit import NSScreen  # noqa: PLC0415
+    from AppKit import (  # noqa: PLC0415  # ty: ignore[import-not-found]
+        NSScreen,
+    )
 
     screens = NSScreen.screens()
 

@@ -1,8 +1,12 @@
+from __future__ import annotations
+
 import ctypes
-from collections.abc import Iterable
-from typing import Any
+from typing import TYPE_CHECKING
 
 from screeninfo.common import Monitor
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 # The Win32 types, spelled as in C.
 LONG = ctypes.c_int32
@@ -40,10 +44,15 @@ def enumerate_monitors() -> Iterable[Monitor]:
 
     monitors = []
 
-    def check_primary(rct: Any) -> bool:
+    def check_primary(rct: RECT) -> bool:
         return rct.left == 0 and rct.top == 0
 
-    def callback(monitor: Any, dc: Any, rect: Any, data: Any) -> int:
+    def callback(
+        monitor: int | None,
+        dc: int | None,
+        rect: ctypes._Pointer[RECT],
+        data: int,
+    ) -> int:
         rct = rect.contents
         monitors.append(
             Monitor(
