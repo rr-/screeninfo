@@ -24,6 +24,7 @@
   the calling thread is aware while it lists the monitors (#74, #87)
 - Added `Monitor.model`, the monitor model such as "DELL U2720Q", on
   Windows; `name` stays the device name such as `\\.\DISPLAY1` (#50)
+- Added `Monitor.refresh_rate`, in Hz, on xrandr (#79)
 
 # 0.8.1 (2022-09-09)
 
