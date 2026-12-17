@@ -14,7 +14,7 @@ ENUMERATOR_MAP = {
 
 
 def get_monitors(
-    name: T.Union[Enumerator, str, None] = None
+    name: T.Union[Enumerator, str, None] = None,
 ) -> T.List[Monitor]:
     """Returns a list of :class:`Monitor` objects based on active monitors."""
     if name is not None:
@@ -30,6 +30,7 @@ def get_monitors(
             return monitors
 
     raise ScreenInfoError("No enumerators available")
+
 
 def get_primary_monitor() -> Monitor:
     """Returns the primary monitor by :class:`Monitor`."""
