@@ -1,0 +1,21 @@
+# Hooks for prek (https://prek.j178.dev); `prek install` sets them up.
+#:schema https://www.schemastore.org/prek.json
+
+default_install_hook_types = ["pre-commit", "commit-msg"]
+default_stages = ["pre-commit"]
+
+[[repos]]
+repo = "https://github.com/pycqa/isort"
+rev = "9.0.2"
+hooks = [{ id = "isort" }]
+
+[[repos]]
+repo = "https://github.com/psf/black"
+rev = "26.12.0"
+hooks = [{ id = "black" }]
+
+[[repos]]
+repo = "local"
+hooks = [
+    { id = "commit-msg", name = "Commit message follows the rules in CONTRIBUTING.md", entry = "tools/check_commit_msg.py", language = "python", stages = ["commit-msg"] },
+]
