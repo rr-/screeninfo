@@ -28,6 +28,7 @@
   xrandr and drm (#79)
 - Added the `wsl` enumerator, which lists the monitors of the Windows
   host in WSL without an X server (#62)
+- Added the monitor name on macOS (#86)
 
 # 0.8.1 (2022-09-09)
 
