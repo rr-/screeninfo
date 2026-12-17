@@ -12,5 +12,6 @@ hooks = [{ id = "ruff-check" }, { id = "ruff-format" }]
 [[repos]]
 repo = "local"
 hooks = [
+    { id = "ty", name = "ty check", entry = "ty check", language = "python", additional_dependencies = ["ty==1.5.0", "pytest==9.2.0"], pass_filenames = false, types = ["python"] },
     { id = "commit-msg", name = "Commit message follows the rules in CONTRIBUTING.md", entry = "tools/check_commit_msg.py", language = "python", stages = ["commit-msg"] },
 ]

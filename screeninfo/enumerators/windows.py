@@ -1,8 +1,12 @@
+from __future__ import annotations
+
 import ctypes
-from collections.abc import Iterable
-from typing import Any
+from typing import TYPE_CHECKING
 
 from screeninfo.common import Monitor
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 CCHDEVICENAME = 32
 # gdi32.GetDeviceCaps indexes of the monitor size in millimetres
@@ -67,10 +71,15 @@ def enumerate_monitors() -> Iterable[Monitor]:
 
     monitors = []
 
-    def check_primary(rct: Any) -> bool:
+    def check_primary(rct: wintypes.RECT) -> bool:
         return rct.left == 0 and rct.top == 0
 
-    def callback(monitor: Any, dc: Any, rect: Any, data: Any) -> bool:
+    def callback(
+        monitor: int | None,
+        dc: int | None,
+        rect: ctypes._Pointer[wintypes.RECT],
+        data: int,
+    ) -> bool:
         info = MONITORINFOEXW()
         info.cbSize = ctypes.sizeof(MONITORINFOEXW)
         if user32.GetMonitorInfoW(monitor, ctypes.byref(info)):

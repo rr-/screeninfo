@@ -49,6 +49,7 @@ target-version = "py311"
 # turns on no new rules by itself.
 select = [
     "A",    # flake8-builtins
+    "ANN",  # flake8-annotations
     "B",    # flake8-bugbear
     "C4",   # flake8-comprehensions
     "E",    # pycodestyle errors

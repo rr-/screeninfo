@@ -5,7 +5,7 @@ import pytest
 from screeninfo import Enumerator, Monitor, ScreenInfoError, get_monitors
 
 
-def test_get_monitors_without_enumerators():
+def test_get_monitors_without_enumerators() -> None:
     with (
         mock.patch("screeninfo.screeninfo.ENUMERATOR_MAP", {}),
         pytest.raises(ScreenInfoError),
@@ -13,7 +13,7 @@ def test_get_monitors_without_enumerators():
         get_monitors()
 
 
-def test_get_monitors_handles_faulty_enumerator():
+def test_get_monitors_handles_faulty_enumerator() -> None:
     enumerator = mock.Mock(
         enumerate_monitors=mock.Mock(side_effect=ImportError)
     )
@@ -26,7 +26,7 @@ def test_get_monitors_handles_faulty_enumerator():
         enumerator.enumerate_monitors.assert_called_once()
 
 
-def test_get_monitors_ignores_enumerator_that_produces_no_results():
+def test_get_monitors_ignores_enumerator_that_produces_no_results() -> None:
     enumerator = mock.Mock(enumerate_monitors=mock.Mock(return_value=[]))
     with mock.patch(
         "screeninfo.screeninfo.ENUMERATOR_MAP",
@@ -37,7 +37,7 @@ def test_get_monitors_ignores_enumerator_that_produces_no_results():
         enumerator.enumerate_monitors.assert_called_once()
 
 
-def test_get_monitors_uses_working_enumerator():
+def test_get_monitors_uses_working_enumerator() -> None:
     enumerator = mock.Mock(
         enumerate_monitors=mock.Mock(
             return_value=[Monitor(x=0, y=0, width=800, height=600)]
@@ -56,7 +56,7 @@ def test_get_monitors_uses_working_enumerator():
         enumerator.enumerate_monitors.assert_called_once()
 
 
-def test_get_monitors_uses_first_working_enumerator():
+def test_get_monitors_uses_first_working_enumerator() -> None:
     enumerator1 = mock.Mock(
         enumerate_monitors=mock.Mock(side_effect=ImportError)
     )
@@ -88,7 +88,9 @@ def test_get_monitors_uses_first_working_enumerator():
 
 
 @pytest.mark.parametrize("param", ["windows", Enumerator.Windows])
-def test_get_monitors_with_concrete_enumerator(param):
+def test_get_monitors_with_concrete_enumerator(
+    param: str | Enumerator,
+) -> None:
     enumerator = mock.Mock(
         enumerate_monitors=mock.Mock(
             return_value=[Monitor(x=0, y=0, width=800, height=600)]
@@ -107,7 +109,7 @@ def test_get_monitors_with_concrete_enumerator(param):
         enumerator.enumerate_monitors.assert_called_once()
 
 
-def test_get_monitors_with_invalid_enumerator():
+def test_get_monitors_with_invalid_enumerator() -> None:
     enumerator = mock.Mock(
         enumerate_monitors=mock.Mock(
             return_value=[Monitor(x=0, y=0, width=800, height=600)]
@@ -123,7 +125,7 @@ def test_get_monitors_with_invalid_enumerator():
         get_monitors("Invalid")
 
 
-def test_get_monitors_with_unlisted_enumerator():
+def test_get_monitors_with_unlisted_enumerator() -> None:
     enumerator = mock.Mock(
         enumerate_monitors=mock.Mock(
             return_value=[Monitor(x=0, y=0, width=800, height=600)]

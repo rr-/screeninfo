@@ -2,6 +2,8 @@ import re
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from screeninfo import Monitor
 
 README_PATH = Path(__file__).parent.parent / "README.md"
@@ -12,7 +14,7 @@ def test_documentation_exists() -> None:
     assert README_PATH.exists()
 
 
-def test_documentation(capsys) -> None:
+def test_documentation(capsys: pytest.CaptureFixture[str]) -> None:
     """Test that the output documented in README is consistent with the actual
     output of the library.
     """

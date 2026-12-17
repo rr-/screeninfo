@@ -6,20 +6,26 @@ connection is opened through open_display(), which holds one lock until
 it closes the display.
 """
 
+from __future__ import annotations
+
 import contextlib
 import ctypes
 import threading
-from collections.abc import Iterator
-from typing import Any
+from typing import TYPE_CHECKING
 
 from screeninfo.common import ScreenInfoError
 from screeninfo.utils.library import load_library
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
 
 _LOCK = threading.Lock()
 
 
 @contextlib.contextmanager
-def open_display() -> Iterator[tuple[Any, Any]]:
+def open_display() -> Generator[
+    tuple[ctypes.CDLL, ctypes._Pointer[ctypes.c_void_p]]
+]:
     """Open the default display, holding the Xlib lock until it closes.
 
     Yields the X11 library and the display.
