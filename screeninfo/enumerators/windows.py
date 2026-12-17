@@ -2,19 +2,69 @@
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 from typing import TYPE_CHECKING
 
 from screeninfo.common import Monitor
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Generator, Iterable
 
 CCHDEVICENAME = 32
 # gdi32.GetDeviceCaps indexes of the monitor size in millimetres
 HORZSIZE = 4
 VERTSIZE = 6
 PROCESS_PER_MONITOR_DPI_AWARE = 2
+# DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, a pseudo handle
+DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4
+
+
+def _set_process_dpi_aware() -> None:
+    """Make the whole process DPI aware, on Windows before 10 (1607).
+
+    Those versions have no per-thread awareness, so this is the only way
+    to get physical pixels. It stays in effect for the process.
+    """
+    try:
+        shcore = ctypes.WinDLL("shcore")
+        shcore.SetProcessDpiAwareness.argtypes = [ctypes.c_int]
+        # An HRESULT, read as a plain long: E_ACCESSDENIED only says that
+        # the awareness is already set, which every call after the first
+        # one gets.
+        shcore.SetProcessDpiAwareness.restype = ctypes.c_long
+        shcore.SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE)
+    except (OSError, AttributeError):
+        # No shcore (Windows 7): the unaware sizes are all there is.
+        pass
+
+
+@contextlib.contextmanager
+def _dpi_aware(user32: ctypes.WinDLL) -> Generator[None]:
+    """Be DPI aware in the block, so that sizes are physical pixels.
+
+    Windows reports virtualized sizes to DPI unaware programs. Only the
+    calling thread is changed, and only for the block: making the whole
+    process aware cannot be undone and breaks the scaling of GUI
+    toolkits in the host program (#74, #87).
+    """
+    try:
+        set_context = user32.SetThreadDpiAwarenessContext
+    except AttributeError:
+        # Before Windows 10 version 1607.
+        _set_process_dpi_aware()
+        yield
+        return
+
+    set_context.argtypes = [ctypes.c_void_p]
+    # The previous context, NULL when the call fails.
+    set_context.restype = ctypes.c_void_p
+    previous = set_context(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)
+    try:
+        yield
+    finally:
+        if previous:
+            set_context(previous)
 
 
 def enumerate_monitors() -> Iterable[Monitor]:
@@ -47,7 +97,6 @@ def enumerate_monitors() -> Iterable[Monitor]:
     # handles.
     user32 = ctypes.WinDLL("user32")
     gdi32 = ctypes.WinDLL("gdi32")
-    shcore = ctypes.WinDLL("shcore")
 
     user32.GetDC.argtypes = [wintypes.HWND]
     user32.GetDC.restype = wintypes.HDC
@@ -67,11 +116,6 @@ def enumerate_monitors() -> Iterable[Monitor]:
     user32.EnumDisplayMonitors.restype = wintypes.BOOL
     gdi32.GetDeviceCaps.argtypes = [wintypes.HDC, ctypes.c_int]
     gdi32.GetDeviceCaps.restype = ctypes.c_int
-    shcore.SetProcessDpiAwareness.argtypes = [ctypes.c_int]
-    # An HRESULT, read as a plain long: E_ACCESSDENIED only says that the
-    # awareness is already set, which every call after the first one gets.
-    shcore.SetProcessDpiAwareness.restype = ctypes.c_long
-
     monitors = []
 
     def check_primary(rct: wintypes.RECT) -> bool:
@@ -113,23 +157,18 @@ def enumerate_monitors() -> Iterable[Monitor]:
         )
         return True
 
-    # Make the process DPI aware so it will detect the actual
-    # resolution and not a virtualized resolution reported by
-    # Windows when DPI virtualization is in use.
-    #
-    # benshep 2020-03-31: this gives the correct behaviour on Windows 10 when
-    # multiple monitors have different DPIs.
-    shcore.SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE)
-
     # A device context of the whole virtual desktop: EnumDisplayMonitors
     # then passes the callback one context for each monitor, which gives
     # its physical size. When GetDC fails it returns None, and monitors
     # are listed without physical sizes.
-    dc_full = user32.GetDC(None)
-    try:
-        user32.EnumDisplayMonitors(dc_full, None, MonitorEnumProc(callback), 0)
-    finally:
-        if dc_full:
-            user32.ReleaseDC(None, dc_full)
+    with _dpi_aware(user32):
+        dc_full = user32.GetDC(None)
+        try:
+            user32.EnumDisplayMonitors(
+                dc_full, None, MonitorEnumProc(callback), 0
+            )
+        finally:
+            if dc_full:
+                user32.ReleaseDC(None, dc_full)
 
     yield from monitors
