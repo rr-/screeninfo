@@ -17,6 +17,7 @@ CCHDEVICENAME = 32
 HORZSIZE = 4
 VERTSIZE = 6
 PROCESS_PER_MONITOR_DPI_AWARE = 2
+ENUM_CURRENT_SETTINGS = -1
 # DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, a pseudo handle
 DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4
 
@@ -68,7 +69,7 @@ def _dpi_aware(user32: ctypes.WinDLL) -> Generator[None]:
             set_context(previous)
 
 
-def enumerate_monitors() -> Iterable[Monitor]:
+def enumerate_monitors() -> Iterable[Monitor]:  # noqa: PLR0915
     """List the monitors that the Win32 API reports."""
     # Windows only: every enumerator module is imported on every platform,
     # and ctypes.wintypes fails to import outside Windows on older Pythons.
@@ -81,6 +82,39 @@ def enumerate_monitors() -> Iterable[Monitor]:
             ("rcWork", wintypes.RECT),
             ("dwFlags", wintypes.DWORD),
             ("szDevice", wintypes.WCHAR * CCHDEVICENAME),
+        ]
+
+    class DEVMODEW(ctypes.Structure):
+        _fields_ = [
+            ("dmDeviceName", wintypes.WCHAR * CCHDEVICENAME),
+            ("dmSpecVersion", wintypes.WORD),
+            ("dmDriverVersion", wintypes.WORD),
+            ("dmSize", wintypes.WORD),
+            ("dmDriverExtra", wintypes.WORD),
+            ("dmFields", wintypes.DWORD),
+            # The union of the printer fields and the display ones
+            # (position, orientation), which are not used here.
+            ("dmUnion", ctypes.c_ubyte * 16),
+            ("dmColor", ctypes.c_short),
+            ("dmDuplex", ctypes.c_short),
+            ("dmYResolution", ctypes.c_short),
+            ("dmTTOption", ctypes.c_short),
+            ("dmCollate", ctypes.c_short),
+            ("dmFormName", wintypes.WCHAR * 32),
+            ("dmLogPixels", wintypes.WORD),
+            ("dmBitsPerPel", wintypes.DWORD),
+            ("dmPelsWidth", wintypes.DWORD),
+            ("dmPelsHeight", wintypes.DWORD),
+            ("dmDisplayFlags", wintypes.DWORD),
+            ("dmDisplayFrequency", wintypes.DWORD),
+            ("dmICMMethod", wintypes.DWORD),
+            ("dmICMIntent", wintypes.DWORD),
+            ("dmMediaType", wintypes.DWORD),
+            ("dmDitherType", wintypes.DWORD),
+            ("dmReserved1", wintypes.DWORD),
+            ("dmReserved2", wintypes.DWORD),
+            ("dmPanningWidth", wintypes.DWORD),
+            ("dmPanningHeight", wintypes.DWORD),
         ]
 
     # A C type name; WINFUNCTYPE exists only on Windows.
@@ -108,6 +142,12 @@ def enumerate_monitors() -> Iterable[Monitor]:
         ctypes.POINTER(MONITORINFOEXW),
     ]
     user32.GetMonitorInfoW.restype = wintypes.BOOL
+    user32.EnumDisplaySettingsW.argtypes = [
+        wintypes.LPCWSTR,
+        wintypes.DWORD,
+        ctypes.POINTER(DEVMODEW),
+    ]
+    user32.EnumDisplaySettingsW.restype = wintypes.BOOL
     user32.EnumDisplayMonitors.argtypes = [
         wintypes.HDC,
         wintypes.LPRECT,
@@ -122,6 +162,21 @@ def enumerate_monitors() -> Iterable[Monitor]:
 
     def check_primary(rct: wintypes.RECT) -> bool:
         return rct.left == 0 and rct.top == 0
+
+    def get_refresh_rate(name: str | None) -> float | None:
+        if name is None:
+            return None
+        mode = DEVMODEW()
+        mode.dmSize = ctypes.sizeof(DEVMODEW)
+        if not user32.EnumDisplaySettingsW(
+            name, ENUM_CURRENT_SETTINGS, ctypes.byref(mode)
+        ):
+            return None
+        # 0 and 1 stand for the default rate of the hardware. The rate is
+        # a whole number of Hz: 59.94 is reported as 59 or 60.
+        if mode.dmDisplayFrequency <= 1:
+            return None
+        return float(mode.dmDisplayFrequency)
 
     def callback(
         monitor: int | None,
@@ -156,6 +211,7 @@ def enumerate_monitors() -> Iterable[Monitor]:
                 name=name,
                 is_primary=check_primary(rct),
                 model=models.get(name),
+                refresh_rate=get_refresh_rate(name),
             )
         )
         return True
