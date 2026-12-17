@@ -44,6 +44,10 @@ jobs:
             echo "Failed on Python ${failed[*]}"
             exit 1
           fi
+      - name: Run the macOS enumerator
+        # The tests fake AppKit, so run the real one once, on macOS.
+        if: runner.os == 'macOS'
+        run: uv run --locked python -m screeninfo osx
 
   style:
     runs-on: ubuntu-latest
