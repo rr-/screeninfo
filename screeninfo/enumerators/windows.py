@@ -1,49 +1,88 @@
+import ctypes
 import typing as T
 
 from screeninfo.common import Monitor
 
+CCHDEVICENAME = 32
+# gdi32.GetDeviceCaps indexes of the monitor size in millimetres
+HORZSIZE = 4
+VERTSIZE = 6
+PROCESS_PER_MONITOR_DPI_AWARE = 2
+
 
 def enumerate_monitors() -> T.Iterable[Monitor]:
-    import ctypes
-    import ctypes.wintypes
-
-    CCHDEVICENAME = 32
-    # gdi32.GetDeviceCaps keys for monitor size in mm
-    HORZSIZE = 4
-    VERTSIZE = 6
-
-    MonitorEnumProc = ctypes.WINFUNCTYPE(
-        ctypes.c_int,
-        ctypes.c_ulong,
-        ctypes.c_ulong,
-        ctypes.POINTER(ctypes.wintypes.RECT),
-        ctypes.c_double,
-    )
+    # Windows only: every enumerator module is imported on every platform,
+    # and ctypes.wintypes fails to import outside Windows on older Pythons.
+    from ctypes import wintypes
 
     class MONITORINFOEXW(ctypes.Structure):
         _fields_ = [
-            ("cbSize", ctypes.wintypes.DWORD),
-            ("rcMonitor", ctypes.wintypes.RECT),
-            ("rcWork", ctypes.wintypes.RECT),
-            ("dwFlags", ctypes.wintypes.DWORD),
-            ("szDevice", ctypes.wintypes.WCHAR * CCHDEVICENAME),
+            ("cbSize", wintypes.DWORD),
+            ("rcMonitor", wintypes.RECT),
+            ("rcWork", wintypes.RECT),
+            ("dwFlags", wintypes.DWORD),
+            ("szDevice", wintypes.WCHAR * CCHDEVICENAME),
         ]
+
+    MonitorEnumProc = ctypes.WINFUNCTYPE(
+        wintypes.BOOL,
+        wintypes.HMONITOR,
+        wintypes.HDC,
+        wintypes.LPRECT,
+        wintypes.LPARAM,
+    )
+
+    # Own library instances, so that the signatures set here do not change
+    # ctypes.windll for other code in the process. Without them, ctypes
+    # passes and returns every handle as a 32-bit int, which cuts 64-bit
+    # handles.
+    user32 = ctypes.WinDLL("user32")
+    gdi32 = ctypes.WinDLL("gdi32")
+    shcore = ctypes.WinDLL("shcore")
+
+    user32.GetDC.argtypes = [wintypes.HWND]
+    user32.GetDC.restype = wintypes.HDC
+    user32.ReleaseDC.argtypes = [wintypes.HWND, wintypes.HDC]
+    user32.ReleaseDC.restype = ctypes.c_int
+    user32.GetMonitorInfoW.argtypes = [
+        wintypes.HMONITOR,
+        ctypes.POINTER(MONITORINFOEXW),
+    ]
+    user32.GetMonitorInfoW.restype = wintypes.BOOL
+    user32.EnumDisplayMonitors.argtypes = [
+        wintypes.HDC,
+        wintypes.LPRECT,
+        MonitorEnumProc,
+        wintypes.LPARAM,
+    ]
+    user32.EnumDisplayMonitors.restype = wintypes.BOOL
+    gdi32.GetDeviceCaps.argtypes = [wintypes.HDC, ctypes.c_int]
+    gdi32.GetDeviceCaps.restype = ctypes.c_int
+    shcore.SetProcessDpiAwareness.argtypes = [ctypes.c_int]
+    # An HRESULT, read as a plain long: E_ACCESSDENIED only says that the
+    # awareness is already set, which every call after the first one gets.
+    shcore.SetProcessDpiAwareness.restype = ctypes.c_long
 
     monitors = []
 
     def check_primary(rct: T.Any) -> bool:
         return rct.left == 0 and rct.top == 0
 
-    def callback(monitor: T.Any, dc: T.Any, rect: T.Any, data: T.Any) -> int:
+    def callback(monitor: T.Any, dc: T.Any, rect: T.Any, data: T.Any) -> bool:
         info = MONITORINFOEXW()
         info.cbSize = ctypes.sizeof(MONITORINFOEXW)
-        if ctypes.windll.user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+        if user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
             name = info.szDevice
         else:
             name = None
 
-        h_size = ctypes.windll.gdi32.GetDeviceCaps(dc, HORZSIZE)
-        v_size = ctypes.windll.gdi32.GetDeviceCaps(dc, VERTSIZE)
+        # Without a device context there is no physical size.
+        if dc:
+            width_mm = gdi32.GetDeviceCaps(dc, HORZSIZE)
+            height_mm = gdi32.GetDeviceCaps(dc, VERTSIZE)
+        else:
+            width_mm = None
+            height_mm = None
 
         rct = rect.contents
         monitors.append(
@@ -52,13 +91,13 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
                 y=rct.top,
                 width=rct.right - rct.left,
                 height=rct.bottom - rct.top,
-                width_mm=h_size,
-                height_mm=v_size,
+                width_mm=width_mm,
+                height_mm=height_mm,
                 name=name,
                 is_primary=check_primary(rct),
             )
         )
-        return 1
+        return True
 
     # Make the process DPI aware so it will detect the actual
     # resolution and not a virtualized resolution reported by
@@ -66,30 +105,17 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
     #
     # benshep 2020-03-31: this gives the correct behaviour on Windows 10 when
     # multiple monitors have different DPIs.
-    ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    shcore.SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE)
 
-    # On Python 3.8.X GetDC randomly fails returning an invalid DC.
-    # To workaround this request a number of DCs until a valid DC is returned.
-    for retry in range(100):
-        # Create a Device Context for the full virtual desktop.
-        dc_full = ctypes.windll.user32.GetDC(None)
-        if dc_full > 0:
-            # Got a valid DC, break.
-            break
-        ctypes.windll.user32.ReleaseDC(dc_full)
-    else:
-        # Fallback to device context 0 that is the whole
-        # desktop. This allows fetching resolutions
-        # but monitor specific device contexts are not
-        # passed to the callback which means that physical
-        # sizes can't be read.
-        dc_full = 0
-    # Call EnumDisplayMonitors with the non-NULL DC
-    # so that non-NULL DCs are passed onto the callback.
-    # We want monitor specific DCs in the callback.
-    ctypes.windll.user32.EnumDisplayMonitors(
-        dc_full, None, MonitorEnumProc(callback), 0
-    )
-    ctypes.windll.user32.ReleaseDC(dc_full)
+    # A device context of the whole virtual desktop: EnumDisplayMonitors
+    # then passes the callback one context for each monitor, which gives
+    # its physical size. When GetDC fails it returns None, and monitors
+    # are listed without physical sizes.
+    dc_full = user32.GetDC(None)
+    try:
+        user32.EnumDisplayMonitors(dc_full, None, MonitorEnumProc(callback), 0)
+    finally:
+        if dc_full:
+            user32.ReleaseDC(None, dc_full)
 
     yield from monitors
