@@ -15,13 +15,15 @@ def test_get_monitors_without_enumerators() -> None:
 
 def test_get_monitors_handles_faulty_enumerator() -> None:
     enumerator = mock.Mock(
-        enumerate_monitors=mock.Mock(side_effect=ImportError)
+        enumerate_monitors=mock.Mock(side_effect=ImportError("no ctypes"))
     )
     with mock.patch(
         "screeninfo.screeninfo.ENUMERATOR_MAP",
         {Enumerator.Windows: enumerator},
     ):
-        with pytest.raises(ScreenInfoError):
+        with pytest.raises(
+            ScreenInfoError, match="windows: ImportError: no ctypes"
+        ):
             get_monitors()
         enumerator.enumerate_monitors.assert_called_once()
 
@@ -32,7 +34,9 @@ def test_get_monitors_ignores_enumerator_that_produces_no_results() -> None:
         "screeninfo.screeninfo.ENUMERATOR_MAP",
         {Enumerator.Windows: enumerator},
     ):
-        with pytest.raises(ScreenInfoError):
+        with pytest.raises(
+            ScreenInfoError, match="windows: found no monitors"
+        ):
             get_monitors()
         enumerator.enumerate_monitors.assert_called_once()
 

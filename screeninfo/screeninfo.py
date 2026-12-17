@@ -20,16 +20,22 @@ def get_monitors(
     if name is not None:
         return list(ENUMERATOR_MAP[Enumerator(name)].enumerate_monitors())
 
+    reasons = []
     for enumerator in ENUMERATOR_MAP:
         try:
             monitors = get_monitors(enumerator)
-        except Exception:
-            monitors = []
-
+        except Exception as error:
+            reasons.append(
+                f"{enumerator.value}: {type(error).__name__}: {error}"
+            )
+            continue
         if monitors:
             return monitors
+        reasons.append(f"{enumerator.value}: found no monitors")
 
     msg = "No enumerators available"
+    if reasons:
+        msg += "\n" + "\n".join(f"  {reason}" for reason in reasons)
     raise ScreenInfoError(msg)
 
 
