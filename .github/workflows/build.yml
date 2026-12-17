@@ -27,16 +27,12 @@ jobs:
         shell: bash
         run: |
           # One job per platform runs the supported Pythons one after
-          # another, each in its own venv installed from poetry.lock.
-          bin=bin
-          [ "$RUNNER_OS" = Windows ] && bin=Scripts
+          # another, each in its own venv installed from uv.lock.
           failed=()
           for version in 3.11 3.12 3.13 3.14 3.15; do
             echo "::group::Python $version"
-            venv="$PWD/.venv-$version"
-            if uv venv -q --clear --python "$version" "$venv" &&
-              VIRTUAL_ENV="$venv" uvx poetry@2.5.3 install --no-interaction &&
-              "$venv/$bin/python" -m pytest; then
+            if UV_PROJECT_ENVIRONMENT=".venv-$version" \
+              uv run --locked --python "$version" pytest; then
               echo "::endgroup::"
             else
               echo "::endgroup::"
@@ -55,22 +51,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.14"
-      - name: Install Poetry
-        run: python -m pip install poetry
-      - name: Install the library and its dependencies
-        run: python -m poetry install --no-interaction
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.4.2
       - name: Run prek
-        run: python -m poetry run prek run -a
+        run: uv run --locked --python 3.14 prek run -a
       - name: Check the commit messages
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.base_ref }}
         run: |
           for rev in $(git rev-list --no-merges "origin/$BASE..HEAD"); do
-            python tools/check_commit_msg.py --rev "$rev" || failed=1
+            uv run --locked --python 3.14 tools/check_commit_msg.py --rev "$rev" || failed=1
           done
           exit "${failed:-0}"
