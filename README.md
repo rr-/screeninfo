@@ -13,6 +13,7 @@ Fetch location and size of physical screens.
 - GNU/Linux: DRM (experimental)
 - OSX: (through AppKit)
 - WSL without an X server (through powershell.exe)
+- Browser: Python in Pyodide or pygbag (the one screen of the page)
 
 I don't plan on testing OSX or other environments myself. For this reason,
 I strongly encourage pull requests.
@@ -71,6 +72,7 @@ Available drivers:
 - `drm`: Linux kernel modesetting, without a display server
 - `osx`: macOS
 - `wsl`: WSL without WSLg, through `powershell.exe`
+- `browser`: Python in a browser through Emscripten (Pyodide, pygbag)
 
 # Contributing
 

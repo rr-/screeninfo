@@ -11,6 +11,7 @@ ENUMERATOR_MAP = {
     Enumerator.DRM: enumerators.drm,
     Enumerator.OSX: enumerators.osx,
     Enumerator.WSL: enumerators.wsl,
+    Enumerator.Browser: enumerators.browser,
 }
 
 

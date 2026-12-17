@@ -62,3 +62,4 @@ class Enumerator(enum.Enum):
     DRM = "drm"
     OSX = "osx"
     WSL = "wsl"
+    Browser = "browser"
