@@ -7,10 +7,13 @@ from typing import cast
 
 from screeninfo.common import Monitor, ScreenInfoError
 from screeninfo.utils.library import load_library
+from screeninfo.utils.timing import refresh_rate
 
 DRM_MAX_MINOR = 16
 DRM_DIR_NAME = "/dev/dri"
 DRM_DEV_NAME = "%s/card%d"
+DRM_MODE_FLAG_INTERLACE = 1 << 4
+DRM_MODE_FLAG_DBLSCAN = 1 << 5
 
 
 # The structures need libdrm, which loads only on Linux, at call time.
@@ -242,6 +245,17 @@ def enumerate_monitors() -> Iterable[Monitor]:  # noqa: PLR0915
             prefix = "Unknown"
         return f"{prefix}-{connector.connector_type_id}"
 
+    def get_refresh_rate(mode: DrmModeModeInfo) -> float | None:
+        # The clock is in kHz. The vrefresh field is a rounded integer.
+        return refresh_rate(
+            mode.clock * 1000,
+            mode.htotal,
+            mode.vtotal,
+            interlaced=bool(mode.flags & DRM_MODE_FLAG_INTERLACE),
+            line_repeat=(2 if mode.flags & DRM_MODE_FLAG_DBLSCAN else 1)
+            * max(mode.vscan, 1),
+        )
+
     got_resources = False
     for card_no in range(DRM_MAX_MINOR):
         card_path = DRM_DEV_NAME % (DRM_DIR_NAME, card_no)
@@ -278,6 +292,7 @@ def enumerate_monitors() -> Iterable[Monitor]:  # noqa: PLR0915
                         width_mm=connector.mmWidth,
                         height_mm=connector.mmHeight,
                         name=get_connector_name(connector),
+                        refresh_rate=get_refresh_rate(crtc.mode),
                     )
 
         finally:
