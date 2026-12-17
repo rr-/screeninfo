@@ -1,10 +1,17 @@
 import sys
 import typing as T
 
-from screeninfo.common import Monitor, ScreenInfoError
+from screeninfo.common import Monitor
+from screeninfo.utils.xlib import open_display
 
 
 def enumerate_monitors() -> T.Iterable[Monitor]:
+    # List under the Xlib lock, yield after releasing it.
+    monitors = list(_enumerate_monitors())
+    yield from monitors
+
+
+def _enumerate_monitors() -> T.Iterable[Monitor]:
     import ctypes
     import ctypes.util
 
@@ -62,10 +69,6 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
     def check_primary(display_id: int, crtc: XRRCrtcInfo) -> bool:
         return display_id == crtc.contents.outputs.contents.value
 
-    xlib = load_library("X11")
-    xlib.XOpenDisplay.argtypes = [ctypes.c_char_p]
-    xlib.XOpenDisplay.restype = ctypes.POINTER(ctypes.c_void_p)
-
     xrandr = load_library("Xrandr")
     xrandr.XRRGetScreenResourcesCurrent.restype = ctypes.POINTER(
         XRRScreenResources
@@ -73,11 +76,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
     xrandr.XRRGetOutputInfo.restype = ctypes.POINTER(XRROutputInfo)
     xrandr.XRRGetCrtcInfo.restype = ctypes.POINTER(XRRCrtcInfo)
 
-    display = xlib.XOpenDisplay(b"")
-    if not display:
-        raise ScreenInfoError("Could not open display")
-
-    try:
+    with open_display() as (xlib, display):
         root_window = xlib.XDefaultRootWindow(display)
         screen_resources = xrandr.XRRGetScreenResourcesCurrent(
             display, root_window
@@ -122,6 +121,3 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
 
             finally:
                 xrandr.XRRFreeOutputInfo(output_info)
-
-    finally:
-        xlib.XCloseDisplay(display)
