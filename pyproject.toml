@@ -1,6 +1,6 @@
 [project]
 name = "screeninfo"
-version = "0.8.1"
+version = "0.9.0"
 description = "Fetch location and size of physical screens."
 authors = [{ name = "Laura Kurczewska", email = "dash@bad.pink" }]
 license = "MIT"

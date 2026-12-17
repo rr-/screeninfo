@@ -1,4 +1,4 @@
-# Unreleased
+# 0.9.0 (2026-12-17)
 
 - Dropped support for Python 3.10 and older
 - Fixed the Windows enumerator failing on 64-bit Python, where window
@@ -24,8 +24,7 @@
   the calling thread is aware while it lists the monitors (#74, #87)
 - Added `Monitor.model`, the monitor model such as "DELL U2720Q", on
   Windows; `name` stays the device name such as `\\.\DISPLAY1` (#50)
-- Added `Monitor.refresh_rate`, in Hz, on Windows,
-  xrandr and drm (#79)
+- Added `Monitor.refresh_rate`, in Hz, on Windows, xrandr and drm (#79)
 - Added the `wsl` enumerator, which lists the monitors of the Windows
   host in WSL without an X server (#62)
 - Added the monitor name on macOS (#86)
