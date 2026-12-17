@@ -10,6 +10,8 @@
 - Changed `get_primary_monitor()` to raise `ScreenInfoError` instead of
   `IndexError` when no monitor is primary
 - Added docstrings and complete type annotations
+- Fixed the drm enumerator giving up at the first card without
+  resources, such as on a Raspberry Pi 4 (#67)
 
 # 0.8.1 (2022-09-09)
 

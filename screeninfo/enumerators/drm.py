@@ -13,7 +13,8 @@ DRM_DIR_NAME = "/dev/dri"
 DRM_DEV_NAME = "%s/card%d"
 
 
-def enumerate_monitors() -> Iterable[Monitor]:
+# The structures need libdrm, which loads only on Linux, at call time.
+def enumerate_monitors() -> Iterable[Monitor]:  # noqa: PLR0915
     """List the monitors that the DRM devices reports."""
     libdrm = load_library("drm")
 
@@ -238,6 +239,7 @@ def enumerate_monitors() -> Iterable[Monitor]:
             prefix = "Unknown"
         return f"{prefix}-{connector.connector_type_id}"
 
+    got_resources = False
     for card_no in range(DRM_MAX_MINOR):
         card_path = DRM_DEV_NAME % (DRM_DIR_NAME, card_no)
         try:
@@ -250,8 +252,8 @@ def enumerate_monitors() -> Iterable[Monitor]:
         try:
             res = libdrm.drmModeGetResources(fd)
             if not res:
-                msg = "Failed to get drm resources"
-                raise ScreenInfoError(msg)
+                continue
+            got_resources = True
 
             res = res.contents
             res.fd = fd
@@ -272,3 +274,7 @@ def enumerate_monitors() -> Iterable[Monitor]:
 
         finally:
             os.close(fd)
+
+    if not got_resources:
+        msg = "Failed to get drm resources"
+        raise ScreenInfoError(msg)
