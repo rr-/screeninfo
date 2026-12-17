@@ -119,8 +119,9 @@ def main(argv: T.Sequence[str]) -> int:
     args = parser.parse_args(argv[1:])
 
     if args.rev:
-        text = subprocess.run(
-            ["git", "log", "-1", "--format=%B", args.rev],
+        # A fixed git command; only the revision comes from the caller.
+        text = subprocess.run(  # noqa: S603
+            ["git", "log", "-1", "--format=%B", args.rev],  # noqa: S607
             check=True,
             capture_output=True,
             text=True,

@@ -1,17 +1,8 @@
-from contextlib import contextmanager
 from unittest import mock
 
 import pytest
 
 from screeninfo import Enumerator, Monitor, ScreenInfoError, get_monitors
-
-
-@contextmanager
-def not_raises(exception):
-    try:
-        yield
-    except exception:
-        raise pytest.fail(f"DID RAISE {exception}")
 
 
 def test_get_monitors_without_enumerators():
@@ -127,7 +118,7 @@ def test_get_monitors_with_invalid_enumerator():
             "screeninfo.screeninfo.ENUMERATOR_MAP",
             {Enumerator.Windows: enumerator},
         ),
-        pytest.raises(ValueError),
+        pytest.raises(ValueError, match="is not a valid Enumerator"),
     ):
         get_monitors("Invalid")
 

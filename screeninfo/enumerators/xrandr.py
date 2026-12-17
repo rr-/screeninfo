@@ -1,7 +1,9 @@
+import ctypes
 import sys
 import typing as T
 
 from screeninfo.common import Monitor
+from screeninfo.utils.library import load_library
 from screeninfo.utils.xlib import open_display
 
 
@@ -12,11 +14,6 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
 
 
 def _enumerate_monitors() -> T.Iterable[Monitor]:
-    import ctypes
-    import ctypes.util
-
-    from screeninfo.utils.library import load_library
-
     RR_Connected = 0
 
     class XRRCrtcInfo(ctypes.Structure):

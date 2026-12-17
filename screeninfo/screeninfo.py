@@ -27,9 +27,14 @@ def get_monitors(
         if monitors:
             return monitors
 
-    raise ScreenInfoError("No enumerators available")
+    msg = "No enumerators available"
+    raise ScreenInfoError(msg)
 
 
 def get_primary_monitor() -> Monitor:
     """Returns the primary monitor by :class:`Monitor`."""
-    return [m for m in get_monitors() if m.is_primary][0]
+    for monitor in get_monitors():
+        if monitor.is_primary:
+            return monitor
+    msg = "No primary monitor"
+    raise ScreenInfoError(msg)

@@ -10,7 +10,8 @@ def check_primary(screens: T.Any, screen: T.Any) -> bool:
 
 
 def enumerate_monitors() -> T.Iterable[Monitor]:
-    from AppKit import NSScreen
+    # pyobjc, installed on macOS only.
+    from AppKit import NSScreen  # noqa: PLC0415
 
     screens = NSScreen.screens()
 
