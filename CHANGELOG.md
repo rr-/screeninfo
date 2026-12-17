@@ -19,6 +19,9 @@
 - Dropped the Cython dependency on macOS (#39)
 - Added `Monitor.diagonal_inches`, the diagonal from the physical size
   (#78)
+- Stopped the Windows enumerator from making the whole process DPI
+  aware, which broke the scaling of tkinter and dearpygui windows; only
+  the calling thread is aware while it lists the monitors (#74, #87)
 
 # 0.8.1 (2022-09-09)
 
