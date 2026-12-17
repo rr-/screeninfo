@@ -1,11 +1,10 @@
+import ctypes
 import typing as T
 
 from screeninfo.common import Monitor
 
 
 def enumerate_monitors() -> T.Iterable[Monitor]:
-    import ctypes
-
     LONG = ctypes.c_int32
     BOOL = ctypes.c_int
     HANDLE = ctypes.c_void_p

@@ -55,7 +55,7 @@ def test_documentation(capsys) -> None:
             ),
         ],
     ):
-        exec(code)
+        exec(code)  # noqa: S102 - runs the README's own example
     actual_result = capsys.readouterr().out.strip()
 
     assert actual_result == expected_result

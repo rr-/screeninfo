@@ -32,7 +32,8 @@ def open_display() -> T.Iterator[tuple[T.Any, T.Any]]:
 
         display = xlib.XOpenDisplay(b"")
         if not display:
-            raise ScreenInfoError("Could not open display")
+            msg = "Could not open display"
+            raise ScreenInfoError(msg)
         try:
             yield xlib, display
         finally:

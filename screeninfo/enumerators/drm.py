@@ -1,15 +1,13 @@
+import ctypes
 import os
 import typing as T
 
 from screeninfo.common import Monitor, ScreenInfoError
+from screeninfo.utils.library import load_library
 
 
-def enumerate_monitors() -> T.Iterable[Monitor]:
-    import ctypes
-    import ctypes.util
-
-    from screeninfo.utils.library import load_library
-
+# The structures need libdrm, which loads only on Linux, at call time.
+def enumerate_monitors() -> T.Iterable[Monitor]:  # noqa: PLR0915
     libdrm = load_library("drm")
 
     class DrmBase(ctypes.Structure):
@@ -17,7 +15,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
         needs_free = False
 
     class DrmModeRes(DrmBase):
-        _fields_ = [
+        _fields_ = (
             ("count_fbs", ctypes.c_int),
             ("_fbs", ctypes.POINTER(ctypes.c_uint32)),
             ("count_crtcs", ctypes.c_int),
@@ -30,7 +28,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             ("max_width", ctypes.c_uint32),
             ("min_height", ctypes.c_uint32),
             ("max_height", ctypes.c_uint32),
-        ]
+        )
 
         def __del__(self) -> None:
             if self.needs_free:
@@ -64,7 +62,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
     class DrmModeModeInfo(DrmBase):
         DRM_DISPLAY_MODE_LEN = 32
 
-        _fields_ = [
+        _fields_ = (
             ("clock", ctypes.c_uint32),
             ("hdisplay", ctypes.c_uint16),
             ("hsync_start", ctypes.c_uint16),
@@ -80,7 +78,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             ("flags", ctypes.c_uint32),
             ("type", ctypes.c_uint32),
             ("name", ctypes.c_char * DRM_DISPLAY_MODE_LEN),
-        ]
+        )
 
         def __del__(self) -> None:
             if self.needs_free:
@@ -119,7 +117,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
         DRM_MODE_CONNECTOR_WRITEBACK = 18
         DRM_MODE_CONNECTOR_SPI = 19
 
-        _fields_ = [
+        _fields_ = (
             ("connector_id", ctypes.c_uint32),
             ("encoder_id", ctypes.c_uint32),
             ("connector_type", ctypes.c_uint32),
@@ -135,7 +133,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             ("prop_values", ctypes.POINTER(ctypes.c_uint64)),
             ("count_encoders", ctypes.c_int),
             ("encoders", ctypes.POINTER(ctypes.c_uint32)),
-        ]
+        )
 
         def __del__(self) -> None:
             if self.needs_free:
@@ -152,13 +150,13 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             return None
 
     class DrmModeEncoder(DrmBase):
-        _fields_ = [
+        _fields_ = (
             ("encoder_id", ctypes.c_uint32),
             ("encoder_type", ctypes.c_uint32),
             ("crtc_id", ctypes.c_uint32),
             ("possible_crtcs", ctypes.c_uint32),
             ("possible_clones", ctypes.c_uint32),
-        ]
+        )
 
         def __del__(self) -> None:
             if self.need_free:
@@ -172,7 +170,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             return T.cast("DrmModeCrtc", crtc)
 
     class DrmModeCrtc(DrmBase):
-        _fields_ = [
+        _fields_ = (
             ("crtc_id", ctypes.c_uint32),
             ("buffer_id", ctypes.c_uint32),
             ("x", ctypes.c_uint32),
@@ -182,7 +180,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             ("mode_valid", ctypes.c_int),
             ("mode", DrmModeModeInfo),
             ("gamma_size", ctypes.c_int),
-        ]
+        )
 
         def __del__(self) -> None:
             if self.need_free:
@@ -249,7 +247,8 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
         try:
             res = libdrm.drmModeGetResources(fd)
             if not res:
-                raise ScreenInfoError("Failed to get drm resources")
+                msg = "Failed to get drm resources"
+                raise ScreenInfoError(msg)
 
             res = res.contents
             res.fd = fd

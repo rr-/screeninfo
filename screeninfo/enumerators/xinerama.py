@@ -1,6 +1,8 @@
+import ctypes
 import typing as T
 
 from screeninfo.common import Monitor, ScreenInfoError
+from screeninfo.utils.library import load_library
 from screeninfo.utils.xlib import open_display
 
 
@@ -11,10 +13,6 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
 
 
 def _enumerate_monitors() -> T.Iterable[Monitor]:
-    import ctypes
-
-    from screeninfo.utils.library import load_library
-
     class XineramaScreenInfo(ctypes.Structure):
         _fields_ = [
             ("screen_number", ctypes.c_int),
@@ -31,7 +29,8 @@ def _enumerate_monitors() -> T.Iterable[Monitor]:
         xlib.XFree.restype = None
 
         if not xinerama.XineramaIsActive(display):
-            raise ScreenInfoError("Xinerama is not active")
+            msg = "Xinerama is not active"
+            raise ScreenInfoError(msg)
 
         number = ctypes.c_int()
         xinerama.XineramaQueryScreens.restype = ctypes.POINTER(

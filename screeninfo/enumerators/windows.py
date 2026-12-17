@@ -13,7 +13,7 @@ PROCESS_PER_MONITOR_DPI_AWARE = 2
 def enumerate_monitors() -> T.Iterable[Monitor]:
     # Windows only: every enumerator module is imported on every platform,
     # and ctypes.wintypes fails to import outside Windows on older Pythons.
-    from ctypes import wintypes
+    from ctypes import wintypes  # noqa: PLC0415
 
     class MONITORINFOEXW(ctypes.Structure):
         _fields_ = [
