@@ -1,3 +1,5 @@
+"""The public API: list the monitors with the first enumerator that works."""
+
 from screeninfo import enumerators
 from screeninfo.common import Enumerator, Monitor, ScreenInfoError
 

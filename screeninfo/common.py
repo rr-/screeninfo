@@ -1,3 +1,5 @@
+"""The types that the public API returns and takes."""
+
 import enum
 from dataclasses import dataclass
 
@@ -16,6 +18,7 @@ class Monitor:
     is_primary: bool | None = None
 
     def __repr__(self) -> str:
+        """Show every field, the name quoted."""
         return (
             f"Monitor("
             f"x={self.x}, y={self.y}, "
@@ -28,10 +31,12 @@ class Monitor:
 
 
 class ScreenInfoError(Exception):
-    pass
+    """No enumerator could list the monitors, or one failed."""
 
 
 class Enumerator(enum.Enum):
+    """A way of listing monitors, to force one in get_monitors()."""
+
     Windows = "windows"
     Cygwin = "cygwin"
     Xrandr = "xrandr"

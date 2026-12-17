@@ -1,3 +1,5 @@
+"""Monitors from the Linux kernel's DRM devices, without a display server."""
+
 import ctypes
 import os
 from collections.abc import Iterable
@@ -12,6 +14,7 @@ DRM_DEV_NAME = "%s/card%d"
 
 
 def enumerate_monitors() -> Iterable[Monitor]:
+    """List the monitors that the DRM devices reports."""
     libdrm = load_library("drm")
 
     class DrmBase(ctypes.Structure):

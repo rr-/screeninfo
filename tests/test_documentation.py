@@ -15,9 +15,7 @@ def test_documentation_exists() -> None:
 
 
 def test_documentation(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test that the output documented in README is consistent with the actual
-    output of the library.
-    """
+    """Check that the README's examples print the output it shows."""
     readme_content = README_PATH.read_text()
 
     input_match = re.search(
