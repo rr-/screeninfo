@@ -1,3 +1,16 @@
+# Unreleased
+
+- Dropped support for Python 3.10 and older
+- Fixed the Windows enumerator failing on 64-bit Python, where window
+  and device handles were truncated (#30, #73, #91)
+- Fixed a device context leaking on every call on Windows
+- Fixed heap corruption in the xrandr enumerator (#92)
+- Made the xrandr and xinerama enumerators safe to call from several
+  threads at once
+- Changed `get_primary_monitor()` to raise `ScreenInfoError` instead of
+  `IndexError` when no monitor is primary
+- Added docstrings and complete type annotations
+
 # 0.8.1 (2022-09-09)
 
 - Added typing information
