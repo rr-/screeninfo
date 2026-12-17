@@ -13,13 +13,21 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "enumerator", nargs="?", choices=[item.value for item in Enumerator]
     )
+    parser.add_argument(
+        "--include-inactive",
+        action="store_true",
+        help="also list monitors that are connected but not active",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     """Print each monitor on a line of its own."""
     args = parse_args()
-    for monitor in get_monitors(args.enumerator):
+    monitors = get_monitors(
+        args.enumerator, include_inactive=args.include_inactive
+    )
+    for monitor in monitors:
         print(str(monitor))
 
 

@@ -143,3 +143,61 @@ def test_get_monitors_with_unlisted_enumerator() -> None:
         pytest.raises(KeyError),
     ):
         get_monitors(Enumerator.OSX)
+
+
+def make_enumerator(*, supports_inactive: bool) -> mock.Mock:
+    """Build an enumerator that lists one more monitor when asked to."""
+    active = Monitor(x=0, y=0, width=1, height=1)
+    inactive = Monitor(x=0, y=0, width=0, height=0, is_active=False)
+
+    def enumerate_monitors(*, include_inactive: bool = False) -> list[Monitor]:
+        return [active, inactive] if include_inactive else [active]
+
+    enumerator = mock.Mock(enumerate_monitors=enumerate_monitors)
+    enumerator.SUPPORTS_INACTIVE = supports_inactive
+    return enumerator
+
+
+def test_get_monitors_skips_inactive_monitors_by_default() -> None:
+    enumerator = make_enumerator(supports_inactive=True)
+    with mock.patch(
+        "screeninfo.screeninfo.ENUMERATOR_MAP", {Enumerator.Xrandr: enumerator}
+    ):
+        assert [m.is_active for m in get_monitors()] == [True]
+
+
+def test_get_monitors_includes_inactive_monitors_on_request() -> None:
+    enumerator = make_enumerator(supports_inactive=True)
+    with mock.patch(
+        "screeninfo.screeninfo.ENUMERATOR_MAP", {Enumerator.Xrandr: enumerator}
+    ):
+        monitors = get_monitors(include_inactive=True)
+        forced = get_monitors("xrandr", include_inactive=True)
+    assert [m.is_active for m in monitors] == [True, False]
+    assert monitors == forced
+
+
+def test_get_monitors_forced_enumerator_cannot_list_inactive() -> None:
+    enumerator = make_enumerator(supports_inactive=False)
+    with (
+        mock.patch(
+            "screeninfo.screeninfo.ENUMERATOR_MAP",
+            {Enumerator.Xinerama: enumerator},
+        ),
+        pytest.raises(ScreenInfoError, match="xinerama cannot list"),
+    ):
+        get_monitors("xinerama", include_inactive=True)
+
+
+def test_get_monitors_falls_back_to_one_that_cannot_list_inactive() -> None:
+    failing = mock.Mock(
+        enumerate_monitors=mock.Mock(side_effect=OSError("no lib")),
+        SUPPORTS_INACTIVE=True,
+    )
+    plain = make_enumerator(supports_inactive=False)
+    with mock.patch(
+        "screeninfo.screeninfo.ENUMERATOR_MAP",
+        {Enumerator.Xrandr: failing, Enumerator.Xinerama: plain},
+    ):
+        monitors = get_monitors(include_inactive=True)
+    assert [m.is_active for m in monitors] == [True]

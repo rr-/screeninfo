@@ -9,7 +9,12 @@ MM_PER_INCH = 25.4
 
 @dataclass
 class Monitor:
-    """Stores the resolution and position of a monitor."""
+    """Stores the resolution and position of a monitor.
+
+    An inactive monitor is connected but not lit: it has no position or
+    size, so those are 0. It is listed only on request, see
+    :func:`get_monitors`.
+    """
 
     x: int
     y: int
@@ -21,6 +26,7 @@ class Monitor:
     is_primary: bool | None = None
     model: str | None = None
     refresh_rate: float | None = None
+    is_active: bool = True
 
     @property
     def diagonal_inches(self) -> float | None:
@@ -43,7 +49,8 @@ class Monitor:
             f"name={self.name!r}, "
             f"is_primary={self.is_primary}, "
             f"model={self.model!r}, "
-            f"refresh_rate={self.refresh_rate}"
+            f"refresh_rate={self.refresh_rate}, "
+            f"is_active={self.is_active}"
             f")"
         )
 

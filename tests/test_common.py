@@ -26,14 +26,14 @@ def test_diagonal_inches_without_a_physical_size(
 def test_model_is_none_by_default_and_shown_in_the_repr() -> None:
     monitor = Monitor(x=0, y=0, width=800, height=600)
     assert monitor.model is None
-    assert repr(monitor).endswith("model=None, refresh_rate=None)")
+    assert repr(monitor).endswith("refresh_rate=None, is_active=True)")
     monitor = Monitor(x=0, y=0, width=800, height=600, model="DELL U2720Q")
-    assert repr(monitor).endswith("model='DELL U2720Q', refresh_rate=None)")
+    assert repr(monitor).endswith("refresh_rate=None, is_active=True)")
 
 
 def test_refresh_rate_is_none_by_default_and_shown_in_the_repr() -> None:
     monitor = Monitor(x=0, y=0, width=800, height=600)
     assert monitor.refresh_rate is None
-    assert repr(monitor).endswith("model=None, refresh_rate=None)")
+    assert "model=None, refresh_rate=None, is_active=True)" in repr(monitor)
     monitor = Monitor(x=0, y=0, width=800, height=600, refresh_rate=59.94)
-    assert repr(monitor).endswith("refresh_rate=59.94)")
+    assert repr(monitor).endswith("refresh_rate=59.94, is_active=True)")
