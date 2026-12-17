@@ -16,6 +16,7 @@
   not lit
 - Added the reason each enumerator failed to the "No enumerators
   available" error (#31)
+- Dropped the Cython dependency on macOS (#39)
 
 # 0.8.1 (2022-09-09)
 
