@@ -26,23 +26,25 @@ pip install screeninfo
 
 ```python
 from screeninfo import get_monitors
+
 for m in get_monitors():
     print(str(m))
 ```
 
 ```python
 from screeninfo import get_primary_monitor
+
 print(str(get_primary_monitor()))
 ```
 
 **Output**:
 
-```python console
+```text
 Monitor(x=3840, y=0, width=3840, height=2160, width_mm=1420, height_mm=800, name='HDMI-0', is_primary=False)
 Monitor(x=0, y=0, width=3840, height=2160, width_mm=708, height_mm=399, name='DP-0', is_primary=True)
 ```
 
-```python console
+```text
 Monitor(x=0, y=0, width=3840, height=2160, width_mm=708, height_mm=399, name='DP-0', is_primary=True)
 ```
 
@@ -54,6 +56,7 @@ like this:
 
 ```python
 from screeninfo import get_monitors, Enumerator
+
 for m in get_monitors(Enumerator.OSX):
     print(str(m))
 ```
@@ -67,7 +70,7 @@ Available drivers: `windows`, `cygwin`, `x11`, `osx`.
 git clone https://github.com/rr-/screeninfo.git # clone this repo
 cd screeninfo
 poetry install # to install the local venv
-poetry run pre-commit install # to setup pre-commit hooks
+poetry run prek install # to set up the git hooks
 poetry shell # to enter the venv
 ```
 

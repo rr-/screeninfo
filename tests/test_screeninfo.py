@@ -11,15 +11,15 @@ def not_raises(exception):
     try:
         yield
     except exception:
-        raise pytest.fail("DID RAISE {0}".format(exception))
+        raise pytest.fail(f"DID RAISE {exception}")
 
 
 def test_get_monitors_without_enumerators():
-    with mock.patch(
-        "screeninfo.screeninfo.ENUMERATOR_MAP", {}
-    ) as mock_get_monitors:
-        with pytest.raises(ScreenInfoError):
-            get_monitors()
+    with (
+        mock.patch("screeninfo.screeninfo.ENUMERATOR_MAP", {}),
+        pytest.raises(ScreenInfoError),
+    ):
+        get_monitors()
 
 
 def test_get_monitors_handles_faulty_enumerator():
@@ -55,7 +55,7 @@ def test_get_monitors_uses_working_enumerator():
     with mock.patch(
         "screeninfo.screeninfo.ENUMERATOR_MAP",
         {Enumerator.Windows: enumerator},
-    ) as mock_get_monitors:
+    ):
         monitors = get_monitors()
         assert len(monitors) == 1
         assert monitors[0].x == 0
@@ -84,7 +84,7 @@ def test_get_monitors_uses_first_working_enumerator():
             Enumerator.Xinerama: enumerator2,
             Enumerator.DRM: enumerator3,
         },
-    ) as mock_get_monitors:
+    ):
         monitors = get_monitors()
         assert len(monitors) == 1
         assert monitors[0].x == 0
@@ -106,7 +106,7 @@ def test_get_monitors_with_concrete_enumerator(param):
     with mock.patch(
         "screeninfo.screeninfo.ENUMERATOR_MAP",
         {Enumerator.Windows: enumerator},
-    ) as mock_get_monitors:
+    ):
         monitors = get_monitors(param)
         assert len(monitors) == 1
         assert monitors[0].x == 0
@@ -122,12 +122,14 @@ def test_get_monitors_with_invalid_enumerator():
             return_value=[Monitor(x=0, y=0, width=800, height=600)]
         )
     )
-    with mock.patch(
-        "screeninfo.screeninfo.ENUMERATOR_MAP",
-        {Enumerator.Windows: enumerator},
-    ) as mock_get_monitors:
-        with pytest.raises(ValueError):
-            monitors = get_monitors("Invalid")
+    with (
+        mock.patch(
+            "screeninfo.screeninfo.ENUMERATOR_MAP",
+            {Enumerator.Windows: enumerator},
+        ),
+        pytest.raises(ValueError),
+    ):
+        get_monitors("Invalid")
 
 
 def test_get_monitors_with_unlisted_enumerator():
@@ -136,9 +138,11 @@ def test_get_monitors_with_unlisted_enumerator():
             return_value=[Monitor(x=0, y=0, width=800, height=600)]
         )
     )
-    with mock.patch(
-        "screeninfo.screeninfo.ENUMERATOR_MAP",
-        {Enumerator.Windows: enumerator},
-    ) as mock_get_monitors:
-        with pytest.raises(KeyError):
-            monitors = get_monitors(Enumerator.OSX)
+    with (
+        mock.patch(
+            "screeninfo.screeninfo.ENUMERATOR_MAP",
+            {Enumerator.Windows: enumerator},
+        ),
+        pytest.raises(KeyError),
+    ):
+        get_monitors(Enumerator.OSX)

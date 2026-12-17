@@ -48,9 +48,10 @@ TRAILER_RE = re.compile(r"^[A-Za-z]+(-[A-Za-z]+)*-by:", re.IGNORECASE)
 EXEMPT_PREFIXES = ("Merge ", "Revert ", "fixup! ", "squash! ", "amend! ")
 
 
-def message_lines(text: str) -> T.List[str]:
+def message_lines(text: str) -> list[str]:
     """Return the lines of a commit message as git stores it: without
-    comment lines, the diff of `git commit -v` or trailing blank lines."""
+    comment lines, the diff of `git commit -v` or trailing blank lines.
+    """
     lines = []
     for line in text.splitlines():
         # `git commit -v` appends the diff below a scissors line.
@@ -63,9 +64,10 @@ def message_lines(text: str) -> T.List[str]:
     return lines
 
 
-def check(text: str) -> T.List[str]:
+def check(text: str) -> list[str]:
     """Return how a commit message breaks the rules, empty if it does
-    not."""
+    not.
+    """
     lines = message_lines(text)
     if not lines:
         return []

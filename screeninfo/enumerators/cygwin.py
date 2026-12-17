@@ -24,10 +24,8 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
 
     ptr_size = ctypes.sizeof(ctypes.c_void_p)
     if ptr_size == ctypes.sizeof(ctypes.c_long):
-        WPARAM = ctypes.c_ulong
         LPARAM = ctypes.c_long
     elif ptr_size == ctypes.sizeof(ctypes.c_longlong):
-        WPARAM = ctypes.c_ulonglong
         LPARAM = ctypes.c_longlong
 
     MonitorEnumProc = ctypes.CFUNCTYPE(

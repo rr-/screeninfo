@@ -1,5 +1,3 @@
-import typing as T
-
 from screeninfo import enumerators
 from screeninfo.common import Enumerator, Monitor, ScreenInfoError
 
@@ -14,16 +12,16 @@ ENUMERATOR_MAP = {
 
 
 def get_monitors(
-    name: T.Union[Enumerator, str, None] = None,
-) -> T.List[Monitor]:
+    name: Enumerator | str | None = None,
+) -> list[Monitor]:
     """Returns a list of :class:`Monitor` objects based on active monitors."""
     if name is not None:
         return list(ENUMERATOR_MAP[Enumerator(name)].enumerate_monitors())
 
-    for enumerator in ENUMERATOR_MAP.keys():
+    for enumerator in ENUMERATOR_MAP:
         try:
             monitors = get_monitors(enumerator)
-        except Exception as ex:
+        except Exception:
             monitors = []
 
         if monitors:
