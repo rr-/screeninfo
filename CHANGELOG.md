@@ -35,6 +35,10 @@
   other than the primary (#63)
 - Added the `browser` enumerator for Python under Emscripten, in
   Pyodide and pygbag (#83)
+- Added `Monitor.is_active` (#38, #90)
+- Added the `include_inactive` parameter to `get_monitors()`, which also
+  lists connected monitors that are turned off, on xrandr and drm
+  (#38, #90)
 
 # 0.8.1 (2022-09-09)
 
