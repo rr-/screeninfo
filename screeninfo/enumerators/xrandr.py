@@ -1,3 +1,5 @@
+"""Monitors from the RandR extension of an X server."""
+
 import ctypes
 import sys
 from collections.abc import Iterable
@@ -10,6 +12,7 @@ RR_CONNECTED = 0
 
 
 def enumerate_monitors() -> Iterable[Monitor]:
+    """List the monitors that RandR reports."""
     # List under the Xlib lock, yield after releasing it.
     monitors = list(_enumerate_monitors())
     yield from monitors

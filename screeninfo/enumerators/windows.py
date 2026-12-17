@@ -1,3 +1,5 @@
+"""Monitors from the Win32 API on Windows."""
+
 from __future__ import annotations
 
 import ctypes
@@ -16,6 +18,7 @@ PROCESS_PER_MONITOR_DPI_AWARE = 2
 
 
 def enumerate_monitors() -> Iterable[Monitor]:
+    """List the monitors that the Win32 API reports."""
     # Windows only: every enumerator module is imported on every platform,
     # and ctypes.wintypes fails to import outside Windows on older Pythons.
     from ctypes import wintypes  # noqa: PLC0415

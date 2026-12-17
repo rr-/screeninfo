@@ -1,3 +1,5 @@
+"""Monitors from user32.dll, through Cygwin's C ABI."""
+
 from __future__ import annotations
 
 import ctypes
@@ -18,6 +20,8 @@ LPARAM = ctypes.c_ssize_t  # LONG_PTR, signed and pointer-sized
 
 
 class RECT(ctypes.Structure):
+    """The Win32 RECT: a rectangle by its edges."""
+
     _fields_ = [
         ("left", LONG),
         ("top", LONG),
@@ -32,6 +36,7 @@ MonitorEnumProc = ctypes.CFUNCTYPE(
 
 
 def enumerate_monitors() -> Iterable[Monitor]:
+    """List the monitors that user32.dll reports."""
     user32 = ctypes.cdll.LoadLibrary("user32.dll")
 
     user32.EnumDisplayMonitors.argtypes = [

@@ -49,8 +49,10 @@ EXEMPT_PREFIXES = ("Merge ", "Revert ", "fixup! ", "squash! ", "amend! ")
 
 
 def message_lines(text: str) -> list[str]:
-    """Return the lines of a commit message as git stores it: without
-    comment lines, the diff of `git commit -v` or trailing blank lines.
+    """Return the lines of a commit message as git stores it.
+
+    That is, without comment lines, the diff of `git commit -v` or
+    trailing blank lines.
     """
     lines = []
     for line in text.splitlines():
@@ -65,9 +67,7 @@ def message_lines(text: str) -> list[str]:
 
 
 def check(text: str) -> list[str]:
-    """Return how a commit message breaks the rules, empty if it does
-    not.
-    """
+    """Return how a commit message breaks the rules, empty if it does not."""
     lines = message_lines(text)
     if not lines:
         return []
@@ -112,6 +112,7 @@ def check(text: str) -> list[str]:
 
 
 def main(argv: Sequence[str]) -> int:
+    """Check the message file or --rev given in argv; return the exit code."""
     parser = argparse.ArgumentParser(prog=argv[0])
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--rev", help="check the message of this commit")

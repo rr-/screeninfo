@@ -1,3 +1,5 @@
+"""Monitors from the Xinerama extension of an X server."""
+
 import ctypes
 from collections.abc import Iterable
 
@@ -7,6 +9,7 @@ from screeninfo.utils.xlib import open_display
 
 
 def enumerate_monitors() -> Iterable[Monitor]:
+    """List the monitors that Xinerama reports."""
     # List under the Xlib lock, yield after releasing it.
     monitors = list(_enumerate_monitors())
     yield from monitors

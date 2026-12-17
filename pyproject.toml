@@ -52,6 +52,7 @@ select = [
     "ANN",  # flake8-annotations
     "B",    # flake8-bugbear
     "C4",   # flake8-comprehensions
+    "D",    # pydocstyle
     "E",    # pycodestyle errors
     "EM",   # flake8-errmsg
     "ERA",  # eradicate
@@ -85,9 +86,15 @@ ignore = [
     "T201",  # the command line tool prints the monitors
 ]
 "tests/**" = [
+    "D100",  # test modules and functions are named for what they test
+    "D103",
+    "D104",
     "PLR2004",  # expected values
     "S101",  # pytest asserts
 ]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
 
 [tool.ty.environment]
 python-version = "3.11"
