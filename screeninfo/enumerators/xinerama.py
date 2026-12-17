@@ -6,7 +6,7 @@ from screeninfo.common import Monitor, ScreenInfoError
 def enumerate_monitors() -> T.Iterable[Monitor]:
     import ctypes
 
-    from screeninfo.util import load_library
+    from screeninfo.utils.library import load_library
 
     class XineramaScreenInfo(ctypes.Structure):
         _fields_ = [
