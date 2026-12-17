@@ -30,6 +30,9 @@
   host in WSL without an X server (#62)
 - Added the monitor name on macOS (#86)
 - Added the physical size of monitors on macOS (#75, #84)
+- Changed `Monitor.y` on macOS to count down from the top of the
+  primary monitor like on other systems, which changes it for monitors
+  other than the primary (#63)
 
 # 0.8.1 (2022-09-09)
 

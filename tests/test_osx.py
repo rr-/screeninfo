@@ -64,3 +64,25 @@ def test_enumerate_monitors_leaves_an_unknown_size_empty(
     screens.append(make_screen((0, 0, 1920, 1080), "Projector", number=2))
     (monitor,) = osx.enumerate_monitors()
     assert (monitor.width_mm, monitor.height_mm) == (None, None)
+
+
+def test_enumerate_monitors_counts_y_down_from_the_primary_top(
+    screens: list[SimpleNamespace],
+) -> None:
+    # AppKit: the primary sits at y=0, a monitor above it at y=1080 and
+    # one below it at y=-720.
+    screens.append(make_screen((0, 0, 1920, 1080), "Primary"))
+    screens.append(make_screen((0, 1080, 1920, 1080), "Above"))
+    screens.append(make_screen((0, -720, 1280, 720), "Below"))
+    assert [(m.name, m.y) for m in osx.enumerate_monitors()] == [
+        ("Primary", 0),
+        ("Above", -1080),
+        ("Below", 1080),
+    ]
+
+
+def test_enumerate_monitors_without_screens(
+    screens: list[SimpleNamespace],
+) -> None:
+    assert not screens
+    assert list(osx.enumerate_monitors()) == []
