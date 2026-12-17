@@ -18,7 +18,7 @@ _LOCK = threading.Lock()
 
 
 @contextlib.contextmanager
-def open_display() -> T.Iterator[T.Tuple[T.Any, T.Any]]:
+def open_display() -> T.Iterator[tuple[T.Any, T.Any]]:
     """Open the default display, holding the Xlib lock until it closes.
 
     Yields the X11 library and the display.

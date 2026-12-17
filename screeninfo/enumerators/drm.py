@@ -37,7 +37,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
                 libdrm.drmModeFreeResources(ctypes.byref(self))
 
         @property
-        def crtcs(self) -> T.List["DrmModeCrtc"]:
+        def crtcs(self) -> list["DrmModeCrtc"]:
             ret = []
             for i in range(self.count_crtcs):
                 crtc = libdrm.drmModeGetCrtc(self.fd, self._crtcs[i]).contents
@@ -47,7 +47,7 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             return ret
 
         @property
-        def connectors(self) -> T.List["DrmModeConnector"]:
+        def connectors(self) -> list["DrmModeConnector"]:
             ret = []
             for i in range(self.count_connectors):
                 pconn = libdrm.drmModeGetConnector(

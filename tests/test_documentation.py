@@ -22,7 +22,7 @@ def test_documentation(capsys) -> None:
         "```python([^`]*)```", readme_content, flags=re.DOTALL
     )
     output_match = re.search(
-        "```python console([^`]*)```", readme_content, flags=re.DOTALL
+        "```text([^`]*)```", readme_content, flags=re.DOTALL
     )
 
     assert input_match

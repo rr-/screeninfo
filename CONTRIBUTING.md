@@ -9,8 +9,8 @@ The checks run through [prek](https://prek.j178.dev), configured in
 prek install
 ```
 
-This installs both the pre-commit hooks (isort, black) and the
-commit-msg hook. `prek run -a` runs the checks on every file.
+This installs both the pre-commit hooks (the ruff linter and formatter)
+and the commit-msg hook. `prek run -a` runs the checks on every file.
 
 ## Commits
 

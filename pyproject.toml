@@ -32,19 +32,48 @@ pyobjc-framework-Cocoa = { version = "*", platform = "darwin" }
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.2.0"
-black = "^26.12.0"
 prek = "^0.6.1"
-isort = "^9.0.2"
+ruff = "^0.17.7"
+ty = "^1.5.0"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
 
-[tool.black]
+[tool.ruff]
 line-length = 79
-target-version = ["py311"]
+target-version = "py311"
 
-[tool.isort]
-known_third_party = "docstring_parser"
-multi_line_output = 3
-include_trailing_comma = true
+[tool.ruff.lint]
+# Rule families are named one by one, never ALL, so that a ruff upgrade
+# turns on no new rules by itself.
+select = [
+    "A",    # flake8-builtins
+    "C4",   # flake8-comprehensions
+    "E",    # pycodestyle errors
+    "ERA",  # eradicate
+    "F",    # pyflakes
+    "FBT",  # flake8-boolean-trap
+    "G",    # flake8-logging-format
+    "I",    # isort
+    "ISC",  # flake8-implicit-str-concat
+    "PIE",  # flake8-pie
+    "PTH",  # flake8-use-pathlib
+    "RET",  # flake8-return
+    "RSE",  # flake8-raise
+    "SIM",  # flake8-simplify
+    "TC",   # flake8-type-checking
+    "UP",   # pyupgrade
+    "W",    # pycodestyle warnings
+]
+ignore = [
+    "ISC001",  # conflicts with the formatter
+]
+
+[tool.ty.environment]
+python-version = "3.11"
+# Check the Windows, macOS and Linux code alike.
+python-platform = "all"
+
+[tool.ty.terminal]
+error-on-warning = true

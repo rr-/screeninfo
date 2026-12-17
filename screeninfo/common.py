@@ -1,5 +1,4 @@
 import enum
-import typing as T
 from dataclasses import dataclass
 
 
@@ -11,10 +10,10 @@ class Monitor:
     y: int
     width: int
     height: int
-    width_mm: T.Optional[int] = None
-    height_mm: T.Optional[int] = None
-    name: T.Optional[str] = None
-    is_primary: T.Optional[bool] = None
+    width_mm: int | None = None
+    height_mm: int | None = None
+    name: str | None = None
+    is_primary: bool | None = None
 
     def __repr__(self) -> str:
         return (

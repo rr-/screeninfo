@@ -5,14 +5,9 @@ default_install_hook_types = ["pre-commit", "commit-msg"]
 default_stages = ["pre-commit"]
 
 [[repos]]
-repo = "https://github.com/pycqa/isort"
-rev = "9.0.2"
-hooks = [{ id = "isort" }]
-
-[[repos]]
-repo = "https://github.com/psf/black"
-rev = "26.12.0"
-hooks = [{ id = "black" }]
+repo = "https://github.com/astral-sh/ruff-pre-commit"
+rev = "v0.17.7"
+hooks = [{ id = "ruff-check" }, { id = "ruff-format" }]
 
 [[repos]]
 repo = "local"
