@@ -53,6 +53,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -61,5 +63,14 @@ jobs:
         run: python -m pip install poetry
       - name: Install the library and its dependencies
         run: python -m poetry install --no-interaction
-      - name: Run pre-commit
-        run: python -m poetry run pre-commit run -a
+      - name: Run prek
+        run: python -m poetry run prek run -a
+      - name: Check the commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          for rev in $(git rev-list --no-merges "origin/$BASE..HEAD"); do
+            python tools/check_commit_msg.py --rev "$rev" || failed=1
+          done
+          exit "${failed:-0}"
