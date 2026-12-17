@@ -6,9 +6,12 @@ from collections.abc import Iterable
 
 from screeninfo.common import Monitor
 from screeninfo.utils.library import load_library
+from screeninfo.utils.timing import refresh_rate
 from screeninfo.utils.xlib import open_display
 
 RR_CONNECTED = 0
+RR_INTERLACE = 0x10
+RR_DOUBLE_SCAN = 0x20
 
 
 def enumerate_monitors() -> Iterable[Monitor]:
@@ -35,6 +38,24 @@ def _enumerate_monitors() -> Iterable[Monitor]:
             ("possible", ctypes.POINTER(ctypes.c_long)),
         ]
 
+    class XRRModeInfo(ctypes.Structure):
+        _fields_ = [
+            ("id", ctypes.c_ulong),
+            ("width", ctypes.c_uint),
+            ("height", ctypes.c_uint),
+            ("dotClock", ctypes.c_ulong),
+            ("hSyncStart", ctypes.c_uint),
+            ("hSyncEnd", ctypes.c_uint),
+            ("hTotal", ctypes.c_uint),
+            ("hSkew", ctypes.c_uint),
+            ("vSyncStart", ctypes.c_uint),
+            ("vSyncEnd", ctypes.c_uint),
+            ("vTotal", ctypes.c_uint),
+            ("name", ctypes.c_char_p),
+            ("nameLength", ctypes.c_uint),
+            ("modeFlags", ctypes.c_ulong),
+        ]
+
     class XRRScreenResources(ctypes.Structure):
         _fields_ = [
             ("timestamp", ctypes.c_ulong),
@@ -44,7 +65,7 @@ def _enumerate_monitors() -> Iterable[Monitor]:
             ("noutput", ctypes.c_int),
             ("outputs", ctypes.POINTER(ctypes.c_ulong)),
             ("nmode", ctypes.c_int),
-            ("modes", ctypes.c_void_p),  # ctypes.POINTER(XRRModeInfo)
+            ("modes", ctypes.POINTER(XRRModeInfo)),
         ]
 
     class XRROutputInfo(ctypes.Structure):
@@ -68,6 +89,22 @@ def _enumerate_monitors() -> Iterable[Monitor]:
 
     def check_primary(display_id: int, crtc: XRRCrtcInfo) -> bool:
         return display_id == crtc.contents.outputs.contents.value
+
+    def get_refresh_rate(
+        resources: XRRScreenResources, crtc: XRRCrtcInfo
+    ) -> float | None:
+        # The mode of a CRTC is one of the modes of the resources, by id.
+        for i in range(resources.contents.nmode):
+            mode = resources.contents.modes[i]
+            if mode.id == crtc.contents.mode:
+                return refresh_rate(
+                    mode.dotClock,
+                    mode.hTotal,
+                    mode.vTotal,
+                    interlaced=bool(mode.modeFlags & RR_INTERLACE),
+                    line_repeat=2 if mode.modeFlags & RR_DOUBLE_SCAN else 1,
+                )
+        return None
 
     xrandr = load_library("Xrandr")
     xrandr.XRRGetScreenResourcesCurrent.restype = ctypes.POINTER(
@@ -114,6 +151,9 @@ def _enumerate_monitors() -> Iterable[Monitor]:
                             sys.getfilesystemencoding()
                         ),
                         is_primary=check_primary(primary_id, crtc_info),
+                        refresh_rate=get_refresh_rate(
+                            screen_resources, crtc_info
+                        ),
                     )
 
                 finally:
