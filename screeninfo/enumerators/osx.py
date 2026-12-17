@@ -1,15 +1,16 @@
-import typing as T
+from collections.abc import Iterable
+from typing import Any
 
 from screeninfo.common import Monitor
 
 
 # https://developer.apple.com/documentation/appkit/nsscreen/1388371-main
 # first entry in array is always the primary screen
-def check_primary(screens: T.Any, screen: T.Any) -> bool:
+def check_primary(screens: Any, screen: Any) -> bool:
     return screen == screens[0]
 
 
-def enumerate_monitors() -> T.Iterable[Monitor]:
+def enumerate_monitors() -> Iterable[Monitor]:
     # pyobjc, installed on macOS only.
     from AppKit import NSScreen  # noqa: PLC0415
 

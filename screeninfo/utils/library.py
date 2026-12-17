@@ -1,10 +1,10 @@
 import ctypes.util
-import typing as T
+from typing import Any
 
 from screeninfo.common import ScreenInfoError
 
 
-def load_library(name: str) -> T.Any:
+def load_library(name: str) -> Any:
     path = ctypes.util.find_library(name)
     if not path:
         raise ScreenInfoError("Could not load " + name)

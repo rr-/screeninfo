@@ -1,5 +1,6 @@
 import ctypes
-import typing as T
+from collections.abc import Iterable
+from typing import Any
 
 from screeninfo.common import Monitor
 
@@ -10,7 +11,7 @@ VERTSIZE = 6
 PROCESS_PER_MONITOR_DPI_AWARE = 2
 
 
-def enumerate_monitors() -> T.Iterable[Monitor]:
+def enumerate_monitors() -> Iterable[Monitor]:
     # Windows only: every enumerator module is imported on every platform,
     # and ctypes.wintypes fails to import outside Windows on older Pythons.
     from ctypes import wintypes  # noqa: PLC0415
@@ -24,7 +25,8 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
             ("szDevice", wintypes.WCHAR * CCHDEVICENAME),
         ]
 
-    MonitorEnumProc = ctypes.WINFUNCTYPE(
+    # A C type name; WINFUNCTYPE exists only on Windows.
+    MonitorEnumProc = ctypes.WINFUNCTYPE(  # noqa: N806
         wintypes.BOOL,
         wintypes.HMONITOR,
         wintypes.HDC,
@@ -65,10 +67,10 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
 
     monitors = []
 
-    def check_primary(rct: T.Any) -> bool:
+    def check_primary(rct: Any) -> bool:
         return rct.left == 0 and rct.top == 0
 
-    def callback(monitor: T.Any, dc: T.Any, rect: T.Any, data: T.Any) -> bool:
+    def callback(monitor: Any, dc: Any, rect: Any, data: Any) -> bool:
         info = MONITORINFOEXW()
         info.cbSize = ctypes.sizeof(MONITORINFOEXW)
         if user32.GetMonitorInfoW(monitor, ctypes.byref(info)):

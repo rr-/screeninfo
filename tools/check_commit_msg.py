@@ -14,7 +14,7 @@ import argparse
 import re
 import subprocess
 import sys
-import typing as T
+from collections.abc import Sequence
 from pathlib import Path
 
 MAX_SUBJECT = 50
@@ -111,7 +111,7 @@ def check(text: str) -> list[str]:
     return errors
 
 
-def main(argv: T.Sequence[str]) -> int:
+def main(argv: Sequence[str]) -> int:
     parser = argparse.ArgumentParser(prog=argv[0])
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--rev", help="check the message of this commit")

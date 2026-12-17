@@ -1,35 +1,34 @@
 import ctypes
-import typing as T
+from collections.abc import Iterable
+from typing import Any
 
 from screeninfo.common import Monitor
 
+# The Win32 types, spelled as in C.
+LONG = ctypes.c_int32
+BOOL = ctypes.c_int
+HANDLE = ctypes.c_void_p
+HMONITOR = HANDLE
+HDC = HANDLE
+LPARAM = ctypes.c_ssize_t  # LONG_PTR, signed and pointer-sized
 
-def enumerate_monitors() -> T.Iterable[Monitor]:
-    LONG = ctypes.c_int32
-    BOOL = ctypes.c_int
-    HANDLE = ctypes.c_void_p
-    HMONITOR = HANDLE
-    HDC = HANDLE
 
-    class RECT(ctypes.Structure):
-        _fields_ = [
-            ("left", LONG),
-            ("top", LONG),
-            ("right", LONG),
-            ("bottom", LONG),
-        ]
+class RECT(ctypes.Structure):
+    _fields_ = [
+        ("left", LONG),
+        ("top", LONG),
+        ("right", LONG),
+        ("bottom", LONG),
+    ]
 
+
+MonitorEnumProc = ctypes.CFUNCTYPE(
+    BOOL, HMONITOR, HDC, ctypes.POINTER(RECT), LPARAM
+)
+
+
+def enumerate_monitors() -> Iterable[Monitor]:
     user32 = ctypes.cdll.LoadLibrary("user32.dll")
-
-    ptr_size = ctypes.sizeof(ctypes.c_void_p)
-    if ptr_size == ctypes.sizeof(ctypes.c_long):
-        LPARAM = ctypes.c_long
-    elif ptr_size == ctypes.sizeof(ctypes.c_longlong):
-        LPARAM = ctypes.c_longlong
-
-    MonitorEnumProc = ctypes.CFUNCTYPE(
-        BOOL, HMONITOR, HDC, ctypes.POINTER(RECT), LPARAM
-    )
 
     user32.EnumDisplayMonitors.argtypes = [
         HANDLE,
@@ -41,10 +40,10 @@ def enumerate_monitors() -> T.Iterable[Monitor]:
 
     monitors = []
 
-    def check_primary(rct: T.Any) -> bool:
+    def check_primary(rct: Any) -> bool:
         return rct.left == 0 and rct.top == 0
 
-    def callback(monitor: T.Any, dc: T.Any, rect: T.Any, data: T.Any) -> int:
+    def callback(monitor: Any, dc: Any, rect: Any, data: Any) -> int:
         rct = rect.contents
         monitors.append(
             Monitor(
