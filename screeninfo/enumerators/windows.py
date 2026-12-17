@@ -7,6 +7,7 @@ import ctypes
 from typing import TYPE_CHECKING
 
 from screeninfo.common import Monitor
+from screeninfo.enumerators import _displayconfig
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Iterable
@@ -116,6 +117,7 @@ def enumerate_monitors() -> Iterable[Monitor]:
     user32.EnumDisplayMonitors.restype = wintypes.BOOL
     gdi32.GetDeviceCaps.argtypes = [wintypes.HDC, ctypes.c_int]
     gdi32.GetDeviceCaps.restype = ctypes.c_int
+    models = _displayconfig.get_models()
     monitors = []
 
     def check_primary(rct: wintypes.RECT) -> bool:
@@ -153,6 +155,7 @@ def enumerate_monitors() -> Iterable[Monitor]:
                 height_mm=height_mm,
                 name=name,
                 is_primary=check_primary(rct),
+                model=models.get(name),
             )
         )
         return True
